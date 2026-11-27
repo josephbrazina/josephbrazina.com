@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Try 60-second versions of the conditions in Joseph Brazina's multiple resource theory experiment: Tetris alone, Tetris with mental rotation, and Tetris with phoneme discrimination.">
+<meta name="description" content="Try 60-second versions of the conditions in Joseph Brazina and Andrew Jones's multiple resource theory experiment: Tetris alone, Tetris with mental rotation, and Tetris with phoneme discrimination.">
 <title>Try the Dual-Task Conditions | Joseph Brazina</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,7 +86,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:32px
 .result dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:0;font-size:.9375rem}
 .result dt{color:var(--ink2)}.result dd{margin:0;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
 .table-wrap{overflow-x:auto;margin:10px 0 6px}
-table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9375rem}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9375rem}
 th,td{padding:12px 16px 12px 0;text-align:left;border-bottom:1px solid var(--line)}
 th{font-weight:500;font-size:.875rem;color:var(--muted);border-bottom-color:var(--ink)}
 td{color:var(--ink2)}td:first-child{color:var(--ink);font-weight:500}
@@ -106,12 +106,12 @@ footer a{color:#fff}
 <section id="intro">
 <a class="kicker" href="casestudy_mrt.html">Back to the case study</a>
 <h1>Feel the dual-task cost yourself.</h1>
-<p class="lede">These are 60-second versions of the conditions from my experiment. Play Tetris alone first, then try it with a visual or an auditory task running at the same time, and compare how your game holds up.</p>
+<p class="lede">These are 60-second versions of the conditions from the experiment Andrew Jones and I ran for ISE 5604 at Virginia Tech. Play Tetris alone first, then try it with a visual or an auditory task running at the same time, and compare how your game holds up.</p>
 
 <fieldset class="modes">
 <legend>Choose a condition</legend>
 <label><input type="radio" name="mode" value="tetris"><span class="mode-card"><em>Baseline</em><strong>Tetris alone</strong><span>Just the game. Use it as your reference point.</span></span></label>
-<label><input type="radio" name="mode" value="rotation" checked><span class="mode-card"><em>High visual-spatial overlap</em><strong>Tetris + mental rotation</strong><span>Judge whether two 3D figures are the same shape or mirror images. A new pair appears half a second after each answer.</span></span></label>
+<label><input type="radio" name="mode" value="rotation" checked><span class="mode-card"><em>High visual-spatial overlap</em><strong>Tetris + mental rotation</strong><span>Judge whether a rotated 3D figure matches the unrotated one or is its mirror image. A new pair appears half a second after each answer.</span></span></label>
 <label><input type="radio" name="mode" value="phonemes"><span class="mode-card"><em>Cross-modal pairing</em><strong>Tetris + phonemes</strong><span>Hear two syllables and judge whether they are the same or different. A new pair plays half a second after each answer.</span></span></label>
 </fieldset>
 
@@ -135,7 +135,7 @@ footer a{color:#fff}
 <p class="status" id="status" role="status"></p>
 </div>
 <p class="notice hidden" id="touchNotice">This demo needs a physical keyboard. On a phone or tablet, open it on a computer instead.</p>
-<p class="notice">This is a portfolio demo, not the research study. Nothing you do here is recorded, uploaded, or saved. The mental rotation figures come from Kim, Lester, and Yang (2025); the syllables are my own /ba/–/ga/ recordings. See the <a href="casestudy_mrt.html#sources">case study sources</a>.</p>
+<p class="notice">This is a portfolio demo, not the research study. Nothing you do here is recorded, uploaded, or saved. The mental rotation figures come from Kim, Chen, and Yang (2025); the syllables are a seven-step /ba/–/ga/ continuum we recorded and built in Praat (Boersma &amp; Weenink, 2026). See the <a href="casestudy_mrt.html#sources">case study sources</a>.</p>
 </section>
 
 <section id="run" class="hidden" aria-labelledby="runTitle">
@@ -173,10 +173,11 @@ Next<canvas id="next" width="104" height="104" aria-label="Next piece"></canvas>
 <div class="results-grid" id="resultCards"></div>
 <div id="compareBlock" class="hidden">
 <h3>This session so far</h3>
-<div class="table-wrap"><table><thead><tr><th>Condition</th><th>Lines cleared</th><th>Pieces placed</th><th>Pairs completed</th><th>Judgment accuracy</th><th>Mean response time</th></tr></thead><tbody id="compareRows"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Condition</th><th>Pieces placed</th><th>Placement time</th><th>Lines cleared</th><th>Pairs completed</th><th>Judgment accuracy</th><th>Mean response time</th></tr></thead><tbody id="compareRows"></tbody></table></div>
 <p class="small" id="compareNote"></p>
 </div>
-<p class="small">One 60-second block is a feel for the task, not a measurement. The real study starts with 30 seconds of practice on each task alone (Tetris, then phonemes, then mental rotation, with correct/incorrect feedback), then three-minute test blocks: Tetris alone first, then the two dual-task blocks in counterbalanced order, with NASA-TLX workload ratings after each.</p>
+<p class="small">One 60-second block is a feel for the task, not a measurement. The real study starts with 30 seconds of practice on each task alone (Tetris, then mental rotation, then phonemes, with correct/incorrect feedback on the secondary tasks), then three-minute test blocks: Tetris alone first, then the two dual-task blocks in counterbalanced order, with NASA-TLX workload ratings after each.</p>
+<p class="small">What the study found (N = 12): participants placed fewer pieces with phonemes (M = 54.2) and with mental rotation (M = 54.8) than with Tetris alone (M = 70.4), but the two dual-task conditions did not differ significantly (p = .848), and neither did workload (52.1 vs. 54.0 raw NASA-TLX). The prediction that mental rotation would cost more was not supported.</p>
 <div class="start-row"><button class="button" id="again" type="button">Try another condition</button><button class="button button-outline" id="repeat" type="button">Repeat this one</button><a href="casestudy_mrt.html">Back to the case study</a></div>
 </section>
 
@@ -211,7 +212,7 @@ const MODES = {
   rotation: {name: 'Tetris + mental rotation', secondary: 'rotation',
              brief: 'Press A if the right figure is the same shape rotated, F if it is a mirror image. The next pair appears half a second after you answer, so the pace is yours, but the game keeps falling. Both tasks compete for visual-spatial processing.'},
   phonemes: {name: 'Tetris + phonemes', secondary: 'phoneme',
-             brief: 'Two syllables from my /ba/–/ga/ continuum play half a second apart. Once both have played, press A if they sound the same, F if different; the next pair plays half a second after you answer. Turn your volume to a comfortable level first.'}
+             brief: 'Two syllables from our seven-step /ba/–/ga/ continuum play half a second apart. Once both have played, press A if they sound the same, F if different; the next pair plays half a second after you answer. Turn your volume to a comfortable level first.'}
 };
 let mode = 'rotation', run = null, audioCtx = null, waves = null, pairCache = new Map(), source = null;
 const session = {};
@@ -236,22 +237,41 @@ function setStatus(text, error = false) { $('status').textContent = text; $('sta
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 /* ---------- stimuli ---------- */
-// Like the study, each block draws pairs at random from a set of 50, half same and half different
-function rotationTrials() {
-  const figures = [...'ABCDEFGHIJ'], picks = [];
-  for (let i = 0; i < POOL; i++) {
-    const figure = figures[Math.floor(Math.random() * figures.length)], rotation = Math.floor(Math.random() * 15), same = i % 2 === 0;
-    picks.push({figure, rotation, same, answer: same ? 'A' : 'F',
-      left: `${STIMULI_BASE}rotations/${figure}/${figure}0.jpg`,
-      right: same ? `${STIMULI_BASE}rotations/${figure}/${figure}${rotation}.jpg` : `${STIMULI_BASE}mirrored/${figure}/${figure}${rotation}_m.jpg`});
-  }
-  return shuffle(picks);
+// Same design as the study's test blocks: balanced 50-pair sets (25 same, 25 different),
+// worked through in random order and reshuffled if the block outlasts the set.
+// Mental rotation: 10 figures x 5 each; per category 17 plane-wise (images 8-14) and 8 depth-wise rotations.
+// Depth images 2 and 6 (views from directly above or below) are excluded; for figure D it's 2 and 7.
+// Image 0 is the unrotated figure and is always on the left. The same figure never appears twice in a row.
+const DEPTH_IMAGES = [1, 3, 4, 5, 7], DEPTH_IMAGES_BY_FIGURE = {D: [1, 3, 4, 5, 6]}, PLANE_IMAGES = [8, 9, 10, 11, 12, 13, 14];
+const ROTATION_DESIGN = [{type: 'plane', same: true, n: 17}, {type: 'plane', same: false, n: 17}, {type: 'depth', same: true, n: 8}, {type: 'depth', same: false, n: 8}];
+function pickBalanced(pool, usage) {
+  const min = Math.min(...pool.map(i => usage[i] || 0)), opts = pool.filter(i => (usage[i] || 0) === min), pick = opts[Math.floor(Math.random() * opts.length)];
+  usage[pick] = (usage[pick] || 0) + 1; return pick;
 }
+const noRepeats = (deck, prev) => deck.every((t, i) => t.figure !== (i ? deck[i - 1].figure : prev));
+function rotationTrials() {
+  const figures = [...'ABCDEFGHIJ'], trials = [];
+  for (const c of ROTATION_DESIGN) for (let k = 0; k < c.n; k++) trials.push({type: c.type, same: c.same});
+  shuffle(trials);
+  let pool; for (let tries = 0; tries < 5000; tries++) { pool = shuffle(Array.from({length: POOL}, (_, i) => ({figure: figures[i % figures.length]}))); if (noRepeats(pool)) break; }
+  const usage = {};
+  return trials.map((t, i) => {
+    const figure = pool[i].figure, key = t.type + t.same; usage[key] = usage[key] || {};
+    const rotation = pickBalanced(t.type === 'plane' ? PLANE_IMAGES : (DEPTH_IMAGES_BY_FIGURE[figure] || DEPTH_IMAGES), usage[key]);
+    return {figure, rotation, same: t.same, answer: t.same ? 'A' : 'F',
+      left: `${STIMULI_BASE}rotations/${figure}/${figure}0.jpg`,
+      right: t.same ? `${STIMULI_BASE}rotations/${figure}/${figure}${rotation}.jpg` : `${STIMULI_BASE}mirrored/${figure}/${figure}${rotation}_m.jpg`};
+  });
+}
+function reshuffleRotation(trials, prev) {
+  let deck; for (let tries = 0; tries < 5000; tries++) { deck = shuffle([...trials]); if (noRepeats(deck, prev)) break; }
+  return deck;
+}
+// Phonemes: same pairs 1-1 … 7-7 and different pairs 1-4, 4-1, 2-5, 5-2, 3-6, 6-3, 4-7, 7-4; each appears 3 or 4 times per set.
+const PHONEME_SAME = [1, 2, 3, 4, 5, 6, 7].map(l => [l, l]), PHONEME_DIFFERENT = [[1,4],[4,1],[2,5],[5,2],[3,6],[6,3],[4,7],[7,4]];
+function dealPairs(pool, n) { const out = []; let deck = []; while (out.length < n) { if (!deck.length) deck = shuffle([...pool]); out.push(deck.pop()); } return out; }
 function phonemeTrials() {
-  const n = POOL, same = [], diff = [], pairs = [[1,4],[4,1],[2,5],[5,2],[3,6],[6,3],[4,7],[7,4]];
-  for (let i = 0; i < n / 2; i++) { const l = 1 + Math.floor(Math.random() * 7); same.push({a: l, b: l, answer: 'A'}); }
-  for (let i = 0; i < n / 2; i++) { const [a, b] = pairs[Math.floor(Math.random() * pairs.length)]; diff.push({a, b, answer: 'F'}); }
-  return shuffle(same.concat(diff));
+  return shuffle([...dealPairs(PHONEME_SAME, POOL / 2), ...dealPairs(PHONEME_DIFFERENT, POOL / 2)].map(([a, b]) => ({a, b, answer: a === b ? 'A' : 'F'})));
 }
 function loadImage(src) {
   return new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => reject(Error('missing image ' + src)); img.src = encodeURI(src); });
@@ -287,11 +307,15 @@ function playPair(t) {
 
 /* ---------- secondary task (self-paced, as in the study) ----------
    A pair is shown; once it can be answered (figures on screen, or both syllables heard) A or F records
-   the answer and reaction time; the next pair, drawn at random from the set, follows 0.5 s later.
+   the answer and reaction time; the next pair in the set follows 0.5 s later.
    Pairs keep coming until the block ends, so there's no set number of trials. */
 function presentTrial() {
   const s = run.sec; if (!run.active) return;
-  const t = s.trials[Math.floor(Math.random() * s.trials.length)];
+  if (s.index >= s.trials.length) {
+    s.trials = s.kind === 'rotation' ? reshuffleRotation(s.trials, s.trials[s.trials.length - 1].figure) : phonemeTrials();
+    s.index = 0;
+  }
+  const t = s.trials[s.index++];
   s.trial = t; s.ready = false; s.next = null;
   if (s.kind === 'rotation') {
     // Reveal both figures together, only once both are decoded, and start the RT clock then
@@ -328,21 +352,25 @@ const matrix = type => shapes[type].map(row => [...row].map(c => c === '.' ? 0 :
 function cells(p) { const out = []; p.matrix.forEach((row, y) => row.forEach((v, x) => { if (v) out.push([p.x + x, p.y + y]); })); return out; }
 const fits = (g, p) => cells(p).every(([x, y]) => x >= 0 && x < W && y < H && (y < 0 || !g.board[y][x]));
 function bagPiece(g) { if (!g.bag.length) g.bag = shuffle(Object.keys(shapes)); return g.bag.pop(); }
-const tetrisState = () => ({board: newBoard(), bag: [], current: null, next: null, lines: 0, score: 0, pieces: 0, topOuts: 0, fall: 0, last: performance.now(), down: false});
+const tetrisState = () => ({board: newBoard(), bag: [], current: null, next: null, lines: 0, score: 0, pieces: 0, topOuts: 0, placementMs: 0, newHoles: 0, fall: 0, last: performance.now(), down: false});
 function spawn(g) {
   const type = g.next || bagPiece(g); g.next = bagPiece(g);
-  const piece = {type, matrix: matrix(type), rotation: 0, x: Math.floor((W - shapes[type].length) / 2), y: -1};
+  const piece = {type, matrix: matrix(type), rotation: 0, x: Math.floor((W - shapes[type].length) / 2), y: -1, spawnedAt: performance.now()};
   g.current = piece; g.fall = 0;
   if (!fits(g, piece)) topOut(g);
 }
 function topOut(g) { g.topOuts++; g.board = newBoard(); g.current = null; g.fall = 0; if (run?.active) spawn(g); }
+// Holes = empty cells with a filled cell somewhere above them in the same column
+function holes(g) { let n = 0; for (let x = 0; x < W; x++) { let covered = false; for (let y = 0; y < H; y++) { if (g.board[y][x]) covered = true; else if (covered) n++; } } return n; }
 function lock(g) {
   const piece = g.current; if (!piece) return;
   if (cells(piece).some(([, y]) => y < 0)) { topOut(g); return; }
+  const before = holes(g);
   for (const [x, y] of cells(piece)) g.board[y][x] = piece.type;
   let cleared = 0;
   for (let y = H - 1; y >= 0; y--) if (g.board[y].every(Boolean)) { g.board.splice(y, 1); g.board.unshift(Array(W).fill(null)); cleared++; y++; }
   g.lines += cleared; g.score += [0, 100, 300, 500, 800][cleared]; g.pieces++;
+  g.newHoles += Math.max(0, holes(g) - before); g.placementMs += performance.now() - piece.spawnedAt;
   g.current = null; if (run?.active) spawn(g);
 }
 function stepDown(g, soft) { if (!g.current) return; const moved = {...g.current, y: g.current.y + 1}; if (fits(g, moved)) { g.current = moved; if (soft) g.score++; } else lock(g); }
@@ -408,7 +436,7 @@ async function startBlock() {
   $('phonemePane').classList.toggle('hidden', m.secondary !== 'phoneme');
   $('stage').classList.toggle('solo', !m.secondary);
   $('clock').textContent = '1:00'; $('figures').classList.add('waiting'); $('imgLeft').removeAttribute('src'); $('imgRight').removeAttribute('src');
-  run = {mode, active: false, counting: true, tetris: tetrisState(), sec: m.secondary ? {kind: m.secondary, trials, trial: null, ready: false, next: null, correct: 0, answered: 0, rtSum: 0} : null};
+  run = {mode, active: false, counting: true, tetris: tetrisState(), sec: m.secondary ? {kind: m.secondary, trials, index: 0, trial: null, ready: false, next: null, correct: 0, answered: 0, rtSum: 0} : null};
   paint(run.tetris);
   show('run');
   const cd = $('countdown'); cd.classList.remove('hidden');
@@ -435,6 +463,7 @@ function endBlock() {
   stopRun();
   const r = run, g = r.tetris, s = r.sec;
   const result = {mode: r.mode, lines: g.lines, pieces: g.pieces, score: g.score, topOuts: g.topOuts,
+    placement: g.pieces ? g.placementMs / g.pieces : null, holesPerPiece: g.pieces ? g.newHoles / g.pieces : null,
     accuracy: s && s.answered ? s.correct / s.answered : null, answered: s ? s.answered : null, meanRt: s && s.answered ? s.rtSum / s.answered : null};
   session[r.mode] = result; run = null;
   renderResults(result); show('results');
@@ -444,19 +473,19 @@ const secs = v => v == null ? '—' : (v / 1000).toFixed(2) + ' s';
 function renderResults(res) {
   const m = MODES[res.mode];
   $('resultsTitle').textContent = m.name;
-  let html = `<div class="result"><h3>Tetris</h3><dl><dt>Lines cleared</dt><dd>${res.lines}</dd><dt>Pieces placed</dt><dd>${res.pieces}</dd><dt>Score</dt><dd>${res.score}</dd><dt>Top-outs</dt><dd>${res.topOuts}</dd></dl></div>`;
+  let html = `<div class="result"><h3>Tetris</h3><dl><dt>Pieces placed (primary)</dt><dd>${res.pieces}</dd><dt>Placement time per piece</dt><dd>${secs(res.placement)}</dd><dt>Lines cleared</dt><dd>${res.lines}</dd><dt>Score</dt><dd>${res.score}</dd><dt>New holes per piece</dt><dd>${res.holesPerPiece == null ? '—' : res.holesPerPiece.toFixed(2)}</dd><dt>Top-outs</dt><dd>${res.topOuts}</dd></dl></div>`;
   if (m.secondary) html += `<div class="result"><h3>${m.secondary === 'rotation' ? 'Mental rotation' : 'Phoneme discrimination'}</h3><dl><dt>Correct</dt><dd>${pct(res.accuracy)}</dd><dt>Pairs completed</dt><dd>${res.answered}</dd><dt>Mean response time</dt><dd>${secs(res.meanRt)}</dd></dl></div>`;
-  else html += `<div class="result"><h3>Next step</h3><p style="margin:0">You have a baseline. Now try one of the paired conditions and see how many lines you keep.</p></div>`;
+  else html += `<div class="result"><h3>Next step</h3><p style="margin:0">You have a baseline. Now try one of the paired conditions and see how many pieces you keep placing. Pieces placed was the study’s primary measure.</p></div>`;
   $('resultCards').innerHTML = html;
   const done = Object.keys(MODES).filter(k => session[k]);
   $('compareBlock').classList.toggle('hidden', done.length < 2);
-  $('compareRows').innerHTML = done.map(k => { const r = session[k]; return `<tr><td>${MODES[k].name}</td><td>${r.lines}</td><td>${r.pieces}</td><td>${r.answered == null ? '—' : r.answered}</td><td>${pct(r.accuracy)}</td><td>${secs(r.meanRt)}</td></tr>`; }).join('');
+  $('compareRows').innerHTML = done.map(k => { const r = session[k]; return `<tr><td>${MODES[k].name}</td><td>${r.pieces}</td><td>${secs(r.placement)}</td><td>${r.lines}</td><td>${r.answered == null ? '—' : r.answered}</td><td>${pct(r.accuracy)}</td><td>${secs(r.meanRt)}</td></tr>`; }).join('');
   const base = session.tetris, notes = [];
   for (const k of ['rotation', 'phonemes']) if (base && session[k]) {
     const diff = base.pieces ? Math.round((session[k].pieces - base.pieces) / base.pieces * 100) : 0;
     notes.push(`with ${k === 'rotation' ? 'mental rotation' : 'phonemes'} you placed ${diff === 0 ? 'the same number of' : Math.abs(diff) + '% ' + (diff < 0 ? 'fewer' : 'more')} pieces as when playing alone`.replace(' more pieces as', ' more pieces than').replace(' fewer pieces as', ' fewer pieces than'));
   }
-  $('compareNote').textContent = notes.length ? notes.join('; ').replace(/^w/, 'W') + '. Multiple resource theory predicts the bigger drop with mental rotation.' : '';
+  $('compareNote').textContent = notes.length ? notes.join('; ').replace(/^w/, 'W') + '. Multiple resource theory predicts the bigger drop with mental rotation; in the study (N = 12) both pairings cut pieces placed by about 22–23%, with no significant difference between them.' : '';
 }
 
 /* ---------- input ---------- */
