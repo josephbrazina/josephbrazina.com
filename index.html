@@ -1,2560 +1,449 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Albums as sound</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Joseph Brazina: Human Factors &amp; UX Portfolio</title>
+<meta name="description" content="Human factors and UX portfolio of Joseph Brazina, M.Eng. student in Human Factors Engineering at Virginia Tech."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"/>
 <style>
-  :root{
-    --bg:#f6f4ef; --ink:#111111; --muted:#6b6964; --faint:#a29f98; --line:#e2dfd7; --wave:#9c9c9c;
-    color-scheme:light;
-  }
-  :root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
-  *,*::before,*::after{ box-sizing:inherit; }
-  html{ scroll-padding-top:env(safe-area-inset-top,0px); }
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:"Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    line-height:1.5; padding-bottom:5rem; -webkit-font-smoothing:antialiased;
-  }
-  main{ max-width:1360px; margin:0 auto; padding:3.5rem 1.5rem 2rem; }
-  main.compact{ padding-top:1.25rem; }   /* album and song views: the circles get the height */
-  [hidden]{ display:none !important; }
-  h1{
-    font-weight:500; font-size:clamp(1.8rem, 3.6vw, 2.6rem); line-height:1.1;
-    letter-spacing:-0.02em; margin:0 0 .6rem; max-width:28ch; overflow-wrap:anywhere;
-  }
-  .lede{ color:var(--muted); margin:0 0 1.5rem; max-width:62ch; font-size:1rem; }
-  .meta{ color:var(--muted); margin:0; font-size:.9rem; font-variant-numeric:tabular-nums; }
-  .hint{ color:var(--faint); font-size:.85rem; margin:.6rem 0 0; max-width:78ch; }
-  kbd{ font-family:inherit; border:1px solid var(--line); border-radius:2px; padding:0 .3em; font-size:.85em; color:var(--muted); }
-  .status{ margin-top:1rem; color:var(--muted); min-height:1.5em; font-size:.9rem; }
-  .status.error{ color:var(--ink); }
-  .status.error::before{ content:"! "; font-weight:600; }
+  /* Gallery design: the page is a plain white wall, every project hangs on the same
+     gray mat, and the project images are the only color on the page. */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  .btn{
-    position:relative; display:inline-block; border:1px solid var(--ink); border-radius:2px;
-    padding:.45rem 1rem; cursor:pointer; font:inherit; font-size:.9rem; font-weight:500; background:transparent; color:var(--ink);
-  }
-  .btn:hover{ background:var(--ink); color:var(--bg); }
-  .btn.primary{ background:var(--ink); color:var(--bg); }
-  .btn.primary:hover{ background:#3a3a3a; border-color:#3a3a3a; }
-  .btn.small{ padding:.2rem .65rem; font-size:.8rem; border-color:var(--line); color:var(--muted); }
-  .btn.small:hover{ border-color:var(--ink); background:transparent; color:var(--ink); }
-  .btn:disabled{ opacity:.5; cursor:default; }
-  .btn input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-  .btn:focus-within, .btn:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
-  .ghost{
-    background:none; border:0; color:var(--muted); padding:0; font:inherit; font-size:.9rem; cursor:pointer;
-  }
-  .ghost:hover{ color:var(--ink); }
-  .linkish{ background:none; border:0; padding:0; font:inherit; color:var(--muted); text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
-  #plot:focus-visible{ outline:none; }
-  #plot:focus-visible #cv{ outline:2px solid var(--ink); outline-offset:-4px; border-radius:50%; }   /* a ring round the song, not a box round the page */
-  .ghost:focus-visible, .play:focus-visible, .plot:focus-visible, .tplot:focus-visible, .strip:focus-visible, .linkish:focus-visible, .open:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
-
-  .drop{
-    display:flex; flex-direction:column; align-items:flex-start; gap:.75rem;
-    border:1px dashed var(--faint); padding:2.25rem 1.75rem;
-  }
-  .drop.over{ border-color:var(--ink); }
-  .drop strong{ font-size:1.05rem; font-weight:500; }
-  .drop span{ color:var(--muted); font-size:.9rem; }
-
-  .head-row{ display:flex; align-items:flex-start; gap:1.25rem; flex-wrap:wrap; }
-  .head-row > div:first-child{ flex:1 1 22rem; }
-  .legend{ display:flex; align-items:center; gap:.5rem; color:var(--faint); font-size:.8rem; margin-top:.8rem; }
-  .legend .ramp{ width:120px; height:8px; }
-  .legend .sw{ display:inline-block; width:10px; height:10px; margin:0 .3rem 0 .6rem; vertical-align:-1px; }
-  .legend .lg-hint{ color:var(--faint); }
-  #albumBands, #songBands{ margin-top:.35rem; color:var(--muted); display:block; }
-  /* The key sits to the right of the title, so the circles below get the height */
-  .head-row{ align-items:center; }
-  .head-row h1{ margin-bottom:.2rem; }
-  /* the key sits right beside the title (never on a row of its own), so all height below goes to the circles */
-  #vAlbum .head-row, #vSong .head-row{ flex-wrap:nowrap; }
-  #vAlbum .head-row > div:not(.key), #vSong .head-row > div:not(.key){ flex:0 0 auto; max-width:40%; }
-  .key{ flex:0 1 auto; min-width:0; margin-left:2.5rem; padding-left:1.25rem; border-left:1px solid var(--line); }
-  .key .legend{ flex-wrap:wrap; row-gap:.1rem; }
-  .key .hint{ max-width:none; }
-  #vAlbum .crumbs, #vSong .crumbs{ margin-bottom:.6rem; }
-  .key .legend:first-child{ margin-top:0; }
-  .key .hint{ margin-top:.45rem; }
-  #songBands{ margin-top:0; }
-
-  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  /* Home page header: one line of explanation and the controls, so the albums get the height */
-  .ov-head{ display:flex; align-items:center; gap:.5rem 1.5rem; flex:none; flex-wrap:wrap; }
-  .ov-text{ margin:0; flex:1 1 30rem; color:var(--muted); font-size:.85rem; line-height:1.4; }
-  .ov-actions{ display:flex; align-items:center; gap:1.1rem; flex:none; font-size:.85rem; }
-  .ov-actions .btn{ padding:.3rem .85rem; font-size:.85rem; }
-  .ov-bar{ display:flex; align-items:baseline; gap:1rem; flex:none; }
-  .ov-bar .artists-nav{ flex:1; }
-  .ov-bar .linkish{ font-size:.8rem; color:var(--faint); }
-
-  /* Overview: one row per artist, one column per album */
-  .matrix{ margin-top:.5rem; display:flex; flex-direction:column; }
-  .artist-row{ display:grid; grid-template-columns:8.5rem repeat(3, minmax(0,1fr)); gap:.5rem 1.75rem; align-items:stretch; padding:.45rem 0; border-top:1px solid var(--line); }
-  .cell{ display:flex; flex-direction:row; align-items:stretch; gap:.9rem; min-width:0; min-height:0; }
-  .strip{ position:relative; flex:none; width:150px; height:150px; }
-  .strip canvas{ position:absolute; inset:0; width:100%; height:100%; }
-  .artist-row h2{ font-size:1rem; font-weight:600; margin:.1rem 0 0; line-height:1.25; overflow-wrap:anywhere; }
-  .artist-row .count{ display:block; font-size:.8rem; font-weight:400; color:var(--faint); margin-top:.15rem; }
-  .cell-head{ display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:.45rem; min-width:0; flex:1; }
-  .cell-head img{ width:52px; height:52px; aspect-ratio:1 / 1; object-fit:cover; object-position:50% 50%; flex:none; }
-  .cell-head img[hidden]{ display:block !important; visibility:hidden; }  /* keeps strips aligned when an album has no cover */
-  .cell-head .t{ min-width:0; max-width:100%; line-height:1.25; }
-  .cell-head .t .open{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .open{ background:none; border:0; padding:0; font:inherit; font-size:1rem; font-weight:600; color:var(--ink); text-align:left; cursor:pointer; display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .open:hover{ text-decoration:underline; text-underline-offset:2px; }
-  .cell-head .sub{ display:block; margin-top:.1rem; color:var(--faint); font-size:.8rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .strip{ cursor:crosshair; }
-  .strip canvas, .tplot canvas, .plot canvas{ display:block; width:100%; touch-action:manipulation; }
-  /* On a full-size screen the whole matrix fits without scrolling */
-  @media (min-width: 900px) and (min-height: 560px){
-    main.fill{ height:100vh; height:100dvh; display:flex; flex-direction:column; padding:.75rem 1.5rem .5rem; }
-    body.has-bar main.fill{ padding-bottom:4.1rem; }
-    main.fill #vOverview{ flex:1; min-height:0; display:flex; flex-direction:column; }
-    main.fill .status:empty{ display:none; }
-    main.fill .status{ margin:.4rem 0 0; min-height:0; }
-    main.fill .matrix{ flex:1; min-height:0; display:grid; grid-template-rows:repeat(var(--rows, 5), minmax(0, 1fr)); }
-    main.fill .artist-row{ min-height:0; }
-    main.fill .strip{ width:auto; height:100%; aspect-ratio:1 / 1; min-height:60px; max-width:58%; }
-    main.fill .matrix:not(.focus) .cell{ container-type:size; }
-    main.fill .matrix:not(.focus) .cell-head img{ width:clamp(52px, 50cqh, 120px); height:clamp(52px, 50cqh, 120px); }
-    body.fill{ padding-bottom:0; overflow:hidden; }
-  }
-  @media (min-width: 900px) and (min-height: 560px){
-    body.lock{ overflow:hidden; height:100vh; height:100dvh; padding-bottom:0; }
-  }
-  @media (max-width: 900px){
-    .artist-row{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-    .artist-row h2{ grid-column:1 / -1; }
+  :root {
+    --wall: #ffffff;       /* page background */
+    --mat: #ebebeb;        /* the plate every project image sits on */
+    --mat-hover: #e0e0e0;
+    --ink: #000000;        /* headings */
+    --ink-2: #3a3a3a;      /* body text */
+    --ink-3: #666666;      /* captions and credit lines */
+    --rule: #cccccc;       /* hairlines between sections */
+    --night: #000000;      /* contact band */
+    --night-ink: #ffffff;
+    --night-ink-2: #a6a6a6;
+    --sans: 'Libre Franklin', 'Franklin Gothic Medium', 'Franklin Gothic', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --edge: clamp(20px, 5vw, 64px);   /* page side margin */
+    --plate-pad: clamp(14px, 3.2vw, 44px);
+    --gap: clamp(8px, 1.2vw, 14px);   /* space between images on one plate */
   }
 
-  /* Artist picker: All artists · each artist */
-  .artists-nav{ display:flex; flex-wrap:wrap; gap:.25rem 1.1rem; margin-top:.4rem; font-size:.85rem; flex:none; }
-  .artists-nav button{ background:none; border:0; padding:.1rem 0; font:inherit; color:var(--muted); cursor:pointer; border-bottom:1.5px solid transparent; }
-  .artists-nav button:hover{ color:var(--ink); }
-  .artists-nav button[aria-pressed="true"]{ color:var(--ink); font-weight:600; border-bottom-color:var(--ink); }
-  .artists-nav button:focus-visible, .artist-name:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
-  .artists-nav .sep{ color:var(--line); }
-  .artist-name{ background:none; border:0; padding:0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
-  .artist-name:hover{ text-decoration:underline; text-underline-offset:2px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { font-family: var(--sans); font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); background: var(--wall); -webkit-font-smoothing: antialiased; }
+  img, video, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--edge); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* One artist: the same three albums, larger, side by side */
-  .matrix.focus .artist-row{ display:none; }
-  .matrix.focus .artist-row.on{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); grid-template-rows:auto minmax(0,1fr); gap:1rem 2.5rem; border-top:0; padding-top:.25rem; }
-  .matrix.focus .artist-row.on h2{ grid-column:1 / -1; font-size:1.35rem; }
-  .matrix.focus .artist-row.on h2 .count{ display:inline; margin-left:.6rem; font-size:.85rem; }
-  .matrix.focus .cell{ flex-direction:column; align-items:center; gap:.6rem; }
-  .matrix.focus .strip{ width:100%; max-width:none; height:auto; aspect-ratio:1 / 1; }
-  .matrix.focus .cell-head{ flex:none; flex-direction:row; align-items:center; justify-content:center; gap:.7rem; width:100%; }
-  .matrix.focus .cell-head .t{ flex:0 1 auto; }
-  @media (min-width: 900px) and (min-height: 560px){
-    main.fill .matrix.focus{ grid-template-rows:minmax(0,1fr); }
-    main.fill .matrix.focus .cell{ container-type:size; justify-content:flex-start; }
-    main.fill .matrix.focus .strip{ flex:none; aspect-ratio:auto; max-width:none; min-height:0;
-      width:min(100cqw, 100cqh - 4.5rem); height:min(100cqw, 100cqh - 4.5rem); }
-  }
-  @media (max-width: 900px){
-    .matrix.focus .artist-row.on{ grid-template-columns:1fr; }
-    .matrix.focus .strip{ max-width:520px; }
-  }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-  /* Album view */
-  .album-cover{ width:88px; height:88px; aspect-ratio:1 / 1; object-fit:cover; object-position:50% 50%; flex:none; }
-  #vSong .album-cover{ width:72px; height:72px; }
-  .grid{
-    list-style:none; margin:.75rem 0 0; padding:0;
-    display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap:2.25rem 2rem;
-  }
-  .tile h3{ display:flex; gap:.55rem; align-items:baseline; margin:0 0 .4rem; font-size:.9rem; font-weight:500; line-height:1.25; }
-  .tile .no{ color:var(--faint); font-variant-numeric:tabular-nums; min-width:1.4em; }
-  /* Song names wrap in full instead of being cut off: number, name and length flow as one line of text */
-  .tile h3{ display:block; overflow-wrap:anywhere; }
-  .tile .no{ display:inline-block; min-width:0; margin-right:.4em; }
-  .tile .name{ overflow:visible; white-space:normal; }
-  .tile .dur{ margin-left:.45em; white-space:nowrap; }
-  /* Fitted grid: labels use the full column width; circles are centred under them and sit on a
-     common line in each row, so a long name only makes its own row taller */
-  .grid.fit .tile{ display:flex; flex-direction:column; justify-content:flex-end; }
-  .grid.fit .tile h3{ text-align:center; }
-  .grid.fit .tplot{ width:var(--tile); max-width:none; margin:0 auto; }
-  .tile .dur{ color:var(--faint); font-weight:400; font-variant-numeric:tabular-nums; }
-  .tile.playing .name{ font-weight:600; }
-  .tile.playing .no::before{ content:"▸ "; color:var(--ink); }
-  .tplot{ cursor:crosshair; position:relative; aspect-ratio:1 / 1; max-width:520px; }
-  .tile h3{ min-width:0; }
-  .tplot canvas{ position:absolute; inset:0; width:100%; height:100%; }
+  /* NAV */
+  .site-nav { position: sticky; top: 0; z-index: 10; background: var(--wall); border-bottom: 1px solid var(--rule); }
+  .site-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 24px; }
+  .site-name { font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: -0.005em; }
+  .site-nav ul { list-style: none; display: flex; gap: clamp(14px, 2.4vw, 32px); }
+  .site-nav ul a { font-size: 0.9375rem; color: var(--ink-3); text-decoration: none; }
+  .site-nav ul a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
-  /* Song view */
-  .crumbs{ display:flex; gap:1.25rem; flex-wrap:wrap; margin-bottom:1.25rem; }
-  .plot{ position:relative; margin-top:1rem; }
-  .plot canvas{ margin:0 auto; cursor:crosshair; }
-  #tip{ position:fixed; z-index:20; pointer-events:none; background:rgba(17,17,17,.9); color:#fff; font-size:10px; font-weight:500; padding:2px 6px; white-space:nowrap; font-variant-numeric:tabular-nums; line-height:1.4; }
-  #tip .tip-sub{ display:block; font-weight:400; color:rgba(255,255,255,.72); }
-  /* Song stage: the whole song sits centred; a close-up slides it left and takes the right-hand side */
-  .stage{ position:relative; }
-  #cv{ transform-origin:50% 50%; }
-  .stage.anim #cv{ transition:transform .8s cubic-bezier(.65,0,.35,1); }
-  .micro{ margin-top:1.5rem; position:relative; }   /* narrow screens: close-up sits below */
-  .micro-x{ position:absolute; top:0; right:0; width:1.5rem; height:1.5rem; display:grid; place-items:center; padding:0 0 .1rem;
-    border:1px solid var(--line); border-radius:50%; background:var(--bg); color:var(--muted); font:inherit; font-size:1rem; line-height:1; cursor:pointer; }
-  .micro-x:hover{ color:var(--ink); border-color:var(--ink); }
-  .micro-mag{ top:2rem; padding:0; }
-  .micro-mag svg{ width:.8rem; height:.8rem; }
-  .micro-mag[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
-  /* The magnifier: a round lens that follows the pointer over the close-up */
-  .lens{ position:absolute; z-index:3; pointer-events:none; border-radius:50%; box-shadow:0 0 0 1.5px var(--ink), 0 6px 22px rgba(0,0,0,.28); }
-  #microPlot.magnifying canvas{ cursor:none; }
-  .micro-x:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
-  .stage.split .micro{ position:absolute; margin:0; }
-  #microPlot{ margin:0; }
-  #vSong > .hint{ max-width:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:.5rem; }
-  .micro-head{ display:flex; align-items:baseline; gap:1.25rem; flex-wrap:wrap; margin-top:.4rem; }
-  .micro-head h2{ font-size:1rem; font-weight:500; margin:0; font-variant-numeric:tabular-nums; }
-  #fly{ position:fixed; left:0; top:0; width:100vw; height:100vh; pointer-events:none; z-index:4; }
-  .enter{ animation:enterFade .55s ease both; }
-  @keyframes enterFade{ from{ opacity:0; } }
-  @media (prefers-reduced-motion: reduce){ .stage.anim #cv{ transition:none; } .enter{ animation:none; } }
+  /* INTRO: short, so the first project is on screen right away */
+  .intro { padding: clamp(48px, 7vw, 88px) 0 clamp(36px, 5vw, 56px); }
+  .intro h1 { font-size: clamp(1.625rem, 3.1vw, 2.5rem); font-weight: 500; line-height: 1.18; letter-spacing: -0.015em; color: var(--ink); max-width: 30ch; }
+  .intro p { margin-top: 16px; font-size: 1.0625rem; color: var(--ink-3); max-width: 62ch; }
 
-  .refs{ max-width:44rem; width:calc(100% - 2rem); max-height:calc(100dvh - 3rem); border:1px solid var(--line); border-radius:2px; padding:1.25rem 1.5rem 1.5rem; background:var(--bg); color:var(--ink); box-shadow:0 12px 40px rgba(0,0,0,.18); }
-  .refs::backdrop{ background:rgba(17,17,17,.35); }
-  .refs-head{ display:flex; align-items:baseline; justify-content:space-between; gap:1rem; }
-  .refs h2{ font-size:1.15rem; font-weight:600; margin:0; }
-  .refs h3{ font-size:.8rem; font-weight:600; color:var(--faint); margin:1.1rem 0 .3rem; }
-  .refs ul{ list-style:none; margin:0; padding:0; font-size:.85rem; line-height:1.4; }
-  .refs li{ padding-left:1.5em; text-indent:-1.5em; margin:.3rem 0; overflow-wrap:anywhere; }
-  .refs a{ color:var(--muted); }
-  .howto-p{ margin:0; font-size:.9rem; line-height:1.5; color:var(--ink); max-width:62ch; }
-  /* Enlarged album cover: centred over a dimmed page */
-  .zoomable{ cursor:zoom-in; }
-  .zoomable:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
-  .lightbox{ border:0; padding:0; margin:auto; background:transparent; max-width:none; max-height:none; overflow:visible; cursor:zoom-out; }
-  .lightbox:focus, .lightbox:focus-visible{ outline:none; }
-  .lightbox::backdrop{ background:rgba(24,22,18,.55); animation:lbFade .2s ease both; }
-  /* Always a square, centred crop (some cover files are not quite square); moved only with
-     transform, never repainted, so it stays smooth however large the file is */
-  .lightbox img{ display:block; width:min(80vw, 80vh); height:min(80vw, 80vh); aspect-ratio:1 / 1; object-fit:cover; object-position:50% 50%;
-    box-shadow:0 18px 60px rgba(0,0,0,.35); transform-origin:0 0; will-change:transform; backface-visibility:hidden; }
-  @keyframes lbFade{ from{ opacity:0; } }
-  @media (prefers-reduced-motion: reduce){ .lightbox::backdrop{ animation:none; } }
-  /* Enlarged waveforms */
-  .wavebox{ border:0; padding:0; margin:auto; background:transparent; max-width:none; max-height:none; overflow:visible; }
-  .wavebox:focus, .wavebox:focus-visible{ outline:none; }
-  .wavebox::backdrop{ background:rgba(24,22,18,.55); animation:lbFade .2s ease both; }
-  #wbcv{ display:block; border-radius:50%; background:var(--bg); box-shadow:0 18px 60px rgba(0,0,0,.35); transform-origin:0 0; will-change:transform; cursor:crosshair; }
-  .wb-cap{ margin:.7rem auto 0; text-align:center; font-size:.8rem; color:#f1efe9; display:flex; flex-direction:column; gap:.15rem; }
-  .wb-cap #wbTitle{ font-weight:600; font-size:.9rem; }
-  .wb-cap .sw{ display:inline-block; width:9px; height:9px; margin:0 .3rem 0 .7rem; vertical-align:-1px; }
-  .wb-cap .wb-hint{ color:rgba(241,239,233,.7); }
-  .wb-cap kbd{ color:#f1efe9; border-color:rgba(241,239,233,.4); }
-  footer{ max-width:1360px; margin:0 auto; padding:2rem 1.5rem; color:var(--faint); font-size:.8rem; border-top:1px solid var(--line); }
-  footer .linkish{ color:var(--faint); }
+  /* WORK */
+  .work { padding-bottom: clamp(72px, 10vw, 128px); }
+  .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 3.5vw, 48px); row-gap: clamp(64px, 8vw, 112px); }
+  .piece { position: relative; }
+  .piece-wide { grid-column: 1 / -1; }
 
-  .bar{
-    position:fixed; left:0; right:0; bottom:0; z-index:5;
-    display:flex; align-items:center; gap:.9rem;
-    background:rgba(246,244,239,.96); border-top:1px solid var(--line);
-    padding:.6rem 1.5rem calc(.6rem + env(safe-area-inset-bottom,0px));
+  /* The plate: same mat color for every project, whatever the image */
+  .plate { background: var(--mat); padding: var(--plate-pad); display: flex; align-items: center; justify-content: center; transition: background-color .2s ease; }
+  .piece:not(.piece-wide) .plate { aspect-ratio: 3 / 2; }
+  .piece:hover .plate { background: var(--mat-hover); }
+
+  /* A row of images that share one height: each item grows by its own aspect ratio */
+  .hang { display: flex; gap: var(--gap); width: 100%; margin: 0 auto; }
+  .hang > * { flex: var(--a) 1 0%; min-width: 0; }
+  .hang .frame { aspect-ratio: var(--a); width: 100%; overflow: hidden; background: #fff; }
+  .hang .frame img, .hang .frame video { width: 100%; height: 100%; object-fit: cover; }
+  .hang figcaption { margin-top: 10px; font-size: 0.8125rem; line-height: 1.35; color: var(--ink-3); }
+
+  /* Mental rotation figures: a 2 × 2 set of white tiles */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); height: 100%; aspect-ratio: 1; }
+  .tiles img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 8%; }
+
+  /* The wall label under each plate */
+  .label { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; margin-top: 20px; }
+  .label h3 { grid-column: 1 / -1; font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); }
+  .label h3 a { text-decoration: none; }
+  .label h3 a::after { content: ""; position: absolute; inset: 0; }          /* whole piece is one link */
+  .label h3 a:focus-visible { outline: none; }
+  .label h3 a:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 6px; }
+  .piece:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .label .desc { grid-column: 1 / -1; margin-top: 8px; max-width: 68ch; }
+  .label .credit { margin-top: 12px; font-size: 0.875rem; color: var(--ink-3); }
+  .label .open { margin-top: 12px; font-size: 0.875rem; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; white-space: nowrap; }
+
+  /* SECTIONS after the work */
+  .room { border-top: 1px solid var(--rule); padding: clamp(56px, 8vw, 96px) 0; }
+  .room h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; color: var(--ink); margin-bottom: clamp(32px, 4vw, 48px); }
+
+  /* RESEARCH: a plain list, like an exhibition CV */
+  .cv { list-style: none; }
+  .cv li { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 1.6fr); column-gap: clamp(20px, 3vw, 40px); padding: 28px 0; border-top: 1px solid var(--rule); }
+  .cv li:last-child { border-bottom: 1px solid var(--rule); }
+  .cv .when { font-size: 0.9375rem; color: var(--ink-3); }
+  .cv h3 { font-size: 1.125rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .cv .where { font-size: 0.9375rem; color: var(--ink-3); margin-top: 4px; }
+  .cv .methods { font-size: 0.875rem; color: var(--ink-3); margin-top: 10px; }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(32px, 6vw, 96px); row-gap: 48px; }
+  .about-intro { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .portrait { width: 180px; height: auto; aspect-ratio: 1; object-fit: cover; object-position: center top; background: var(--mat); }
+  .about-intro p + p { margin-top: 14px; }
+  .about-intro .where { color: var(--ink-3); font-size: 0.9375rem; }
+  .facts h3 { font-size: 1rem; font-weight: 600; color: var(--ink); padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 14px; }
+  .facts h3:not(:first-child) { margin-top: 36px; }
+  .facts .degree { color: var(--ink); font-weight: 500; }
+  .facts .detail { font-size: 0.9375rem; color: var(--ink-3); }
+  .facts .degree-block + .degree-block { margin-top: 16px; }
+  .facts ul { list-style: none; }
+  .facts .tools { columns: 2; column-gap: 24px; font-size: 0.9375rem; }
+  .facts .honors { font-size: 0.9375rem; }
+  .facts li { padding: 2px 0; break-inside: avoid; }
+
+  /* CONTACT */
+  .contact { background: var(--night); color: var(--night-ink-2); padding: clamp(64px, 9vw, 112px) 0 clamp(56px, 7vw, 88px); }
+  .contact h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.015em; color: var(--night-ink); margin-bottom: 16px; }
+  .contact p { max-width: 56ch; font-size: 1.125rem; }
+  .contact .email { display: inline-block; margin-top: 32px; font-size: clamp(1.25rem, 2.6vw, 1.875rem); font-weight: 500; color: var(--night-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; overflow-wrap: anywhere; }
+  .contact .email:hover { text-decoration-thickness: 2px; }
+  .contact-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; padding: 11px 20px; font-size: 0.9375rem; font-weight: 500; text-decoration: none; border: 1px solid var(--night-ink); color: var(--night-ink); transition: background-color .2s, color .2s; }
+  .btn:hover { background: var(--night-ink); color: var(--night); }
+  .contact :focus-visible { outline-color: var(--night-ink); }
+  footer { background: var(--night); color: var(--night-ink-2); border-top: 1px solid #333333; font-size: 0.8125rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 22px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 860px) {
+    .work-grid { grid-template-columns: minmax(0, 1fr); }
+    .cv li { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+    .about-grid { grid-template-columns: minmax(0, 1fr); }
   }
-  .play{
-    width:2.25rem; height:2.25rem; border-radius:50%; border:0; cursor:pointer;
-    background:var(--ink); color:var(--bg); display:grid; place-items:center; flex:none;
+  @media (max-width: 560px) {
+    .site-nav .site-name { font-size: 0.9375rem; }
+    .site-nav ul { gap: 12px; }
+    .site-nav ul a { font-size: 0.8125rem; }
+    .about-intro { grid-template-columns: minmax(0, 1fr); }
+    .portrait { width: 140px; }
+    .facts .tools { columns: 1; }
+    .label { grid-template-columns: minmax(0, 1fr); }
+    .label .open { margin-top: 6px; }
+    .hang figcaption { font-size: 0.75rem; }
   }
-  .play svg{ width:.9rem; height:.9rem; }
-  .bar-cover{ width:2.5rem; height:2.5rem; aspect-ratio:1 / 1; object-fit:cover; object-position:50% 50%; flex:none; }
-  .bar .now{ display:flex; flex-direction:column; min-width:0; line-height:1.3; font-size:.9rem; }
-  .bar #barTitle{ font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .bar .clock{ color:var(--muted); font-size:.8rem; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width: 400px) {
+    .site-nav li.optional { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .plate { transition: none; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <!-- Finding the music -->
-  <section id="vLoading">
-    <h1>Albums as sound</h1>
-    <p class="lede" id="loadingMsg">Looking for the music folder…</p>
-  </section>
 
-  <section id="vPick" hidden>
-    <h1>Albums as sound</h1>
-    <p class="lede">No music list was found next to this page. Choose your music folder to view it here; it should hold one folder per artist, each with one folder per album containing the songs and a cover image. Files are read on your device and never uploaded.</p>
-    <div class="drop" id="drop">
-      <strong>Drop the music folder here</strong>
-      <span>or pick it from your device</span>
-      <label class="btn primary"><input type="file" id="dirIn" webkitdirectory directory multiple>Choose music folder</label>
-    </div>
-    <div class="status" id="pickStatus" role="status" aria-live="polite"></div>
-  </section>
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="site-name" href="#top">Joseph Brazina</a>
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li class="optional"><a href="#research">Research</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="Joseph_Brazina_Resume.pdf" target="_blank" rel="noopener">Résumé</a></li>
+    </ul>
+  </div>
+</nav>
 
-  <!-- Every artist and album -->
-  <section id="vOverview" hidden>
-    <h1 id="ovTitle" class="sr-only">Albums as sound</h1>
-    <div class="ov-head">
-      <p class="ov-text">Each circle is one album, its songs end to end clockwise from 12 o’clock: low frequencies inside, high outside, lighter means louder.</p>
-      <div class="ov-actions">
-        <button class="linkish" id="howtoOpen">How to read this</button>
-        <button class="linkish refs-open">References</button>
-        <button class="btn primary" id="loadAll">Load every album</button>
-      </div>
-    </div>
-    <div class="ov-bar">
-      <nav class="artists-nav" id="artistsNav" aria-label="Show one artist"></nav>
-      <button class="linkish" id="forgetOv">Forget saved analysis</button>
-    </div>
-    <div class="status" id="ovStatus" role="status" aria-live="polite"></div>
-    <div class="matrix" id="matrix"></div>
-  </section>
+<main id="top">
 
-  <!-- One album -->
-  <section id="vAlbum" hidden>
-    <div class="crumbs"><button class="ghost" id="albumBack">Back to all albums</button><button class="ghost" id="albumArtistBtn"></button></div>
-    <div class="head-row">
-      <img class="album-cover" id="albumCover" alt="" hidden>
-      <div>
-        <p class="meta"><button class="artist-name" id="albumArtist" title="Show this artist’s albums"></button></p>
-        <h1 id="albumTitle"></h1>
-        <p class="meta" id="albumMeta"></p>
-      </div>
-      <div class="key">
-        <div class="legend"><span>Ring:</span><span>Quiet</span><span class="ramp" id="albumRamp"></span><span>Loud</span></div>
-        <div class="legend" id="albumBands"></div>
-        <p class="hint">Each song runs clockwise from 12 o’clock; ticks mark minutes. Click to play from a spot, double-click to enlarge.</p>
-      </div>
-    </div>
-    <div class="status" id="albumStatus" role="status" aria-live="polite"></div>
-    <ol class="grid" id="grid"></ol>
-  </section>
+<header class="intro">
+  <div class="wrap">
+    <h1>Applying engineering, psychology, and design to improve how people experience technology.</h1>
+    <p>I’m an M.Eng. student in Human Factors Engineering at Virginia Tech, with a background in perception and cognition research. Below are my selected projects in display design, experimental design, and usability.</p>
+  </div>
+</header>
 
-  <!-- One song -->
-  <section id="vSong" hidden>
-    <div class="crumbs">
-      <button class="ghost" id="songBack">Back to album</button>
-      <button class="ghost" id="songHome">All albums</button>
+<section class="work" id="work" aria-labelledby="work-heading">
+  <div class="wrap">
+    <h2 id="work-heading" class="visually-hidden">Selected work</h2>
+    <div class="work-grid">
+
+      <!-- ATC: featured, full width. The three frames are a sequence, so each gets its stage. -->
+      <article class="piece piece-wide">
+        <div class="plate">
+          <div class="hang" style="max-width: calc(440px * 2.38 + var(--gap) * 2)">
+            <figure style="--a: 0.793">
+              <div class="frame"><img src="images/home-atc-thumb-201350.jpg" alt="Conflict shape at stage 1, a faint yellow hint" width="536" height="676"/></div>
+              <figcaption>Stage 1: faint yellow hint</figcaption>
+            </figure>
+            <figure style="--a: 0.793">
+              <div class="frame"><img loading="lazy" decoding="async" src="images/home-atc-thumb-201550.jpg" alt="Conflict shape at stage 3, orange" width="536" height="676"/></div>
+              <figcaption>Stage 3: orange caution</figcaption>
+            </figure>
+            <figure style="--a: 0.793">
+              <div class="frame"><img loading="lazy" decoding="async" src="images/home-atc-thumb-201750.jpg" alt="Conflict shape at stage 4, solid red" width="536" height="676"/></div>
+              <figcaption>Stage 4: solid red warning</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="label">
+          <h3><a href="casestudy_atc.html">Configural Conflict Display for Air Traffic Control</a></h3>
+          <p class="desc">An animated en-route radar scope built from real flight data around Washington, D.C. Two converging aircraft form one shape that grows from yellow to red as a loss of separation becomes likely, warning up to 7 minutes ahead, compared with about 2.5 minutes for ERAM’s Conflict Alert.</p>
+          <p class="credit">Human Factors of Visual Display Systems, Fall 2026</p>
+          <span class="open" aria-hidden="true">View case study</span>
+        </div>
+      </article>
+
+      <!-- Albums as Sound: full width so the three irises read at a useful size -->
+      <article class="piece piece-wide">
+        <div class="plate">
+          <div class="hang" style="max-width: calc(380px * 3 + var(--gap) * 2)">
+            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-iris-1.jpg" alt="Irisgram of Nujabes’ Metaphorical Music" width="516" height="516"/></div>
+            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-iris-2.jpg" alt="Irisgram of Nujabes’ Modal Soul" width="516" height="516"/></div>
+            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-iris-3.jpg" alt="Irisgram of Nujabes’ Luv(sic) Hexalogy" width="516" height="516"/></div>
+          </div>
+        </div>
+        <div class="label">
+          <h3><a href="casestudy_albums.html">Albums as Sound: Visualizing Music with Tufte’s Principles</a></h3>
+          <p class="desc">An interactive visualization of fifteen albums from five of my favorite artists, each drawn as a circular spectrogram in its cover’s colors. Eight of Tufte’s principles guide the design, from a small-multiples overview down to a 20-second close-up of one song. Initial design, with class feedback next.</p>
+          <p class="credit">Human Factors of Visual Display Systems, Fall 2026</p>
+          <span class="open" aria-hidden="true">View case study</span>
+        </div>
+      </article>
+
+      <!-- MRT -->
+      <article class="piece">
+        <div class="plate">
+          <div class="tiles">
+            <img loading="lazy" decoding="async" src="images/mrt-figure-g0.jpg" alt="Mental rotation figure G0"/>
+            <img loading="lazy" decoding="async" src="images/mrt-figure-g0-mirrored.jpg" alt="Mirrored variant of figure G0"/>
+            <img loading="lazy" decoding="async" src="images/mrt-figure-8a1.jpg" alt="Mental rotation figure 8A1"/>
+            <img loading="lazy" decoding="async" src="images/mrt-figure-8a1-mirrored.jpg" alt="Mirrored variant of figure 8A1"/>
+          </div>
+        </div>
+        <div class="label">
+          <h3><a href="casestudy_mrt.html">Multiple Resource Theory Dual-Task Experiment</a></h3>
+          <p class="desc">A browser-based experiment testing whether Tetris suffers more when paired with visual mental rotation than with auditory phoneme discrimination, with NASA-TLX workload after every block. Data collection is complete; analysis in SPSS is next.</p>
+          <p class="credit">Human Information Processing, Fall 2026</p>
+          <span class="open" aria-hidden="true">View case study</span>
+        </div>
+      </article>
+
+      <!-- SDT -->
+      <article class="piece">
+        <div class="plate">
+          <div class="hang">
+            <div class="frame" style="--a: 1.779">
+              <video autoplay loop muted playsinline preload="auto" aria-label="Traffic signal stimulus clip">
+                <source src="videos/home-05-traffic-signal-clip.webm" type="video/webm"/>
+                <source src="videos/home-06-traffic-signal-clip.mp4" type="video/mp4"/>
+              </video>
+            </div>
+            <div class="frame" style="--a: 1.779">
+              <video autoplay loop muted playsinline preload="auto" aria-label="Second traffic signal stimulus clip">
+                <source src="videos/home-07-traffic-signal-clip.webm" type="video/webm"/>
+                <source src="videos/home-08-traffic-signal-clip.mp4" type="video/mp4"/>
+              </video>
+            </div>
+          </div>
+        </div>
+        <div class="label">
+          <h3><a href="casestudy_sdt.html">Traffic Signal Detection Experiment</a></h3>
+          <p class="desc">A go/brake detection experiment with 80 unique stimuli, testing how color vision deficiency and glance duration affect a driver’s ability to detect traffic signals through signal detection theory.</p>
+          <p class="credit">Human Information Processing, Fall 2026</p>
+          <span class="open" aria-hidden="true">View project</span>
+        </div>
+      </article>
+
+      <!-- Information visualization: full width so all three redesigns read at a useful size -->
+      <article class="piece piece-wide">
+        <div class="plate">
+          <!-- Same three final Tableau dashboards as the top of the case study; local images are the fallback.
+               object-fit: contain so nothing is cropped if a fallback image has a different shape. -->
+          <div class="hang" style="max-width: calc(300px * 4.471 + var(--gap) * 2)">
+            <div class="frame" style="--a: 1.364"><img src="https://public.tableau.com/views/EmploymentratesofpeoplewithdisabilitiesvsthetotalpopulationintheEU2024/Dashboard1.png?:display_static_image=y&amp;:showVizHome=no" alt="Final dumbbell chart redesign, full dashboard" width="1099" height="806" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-02-dumbbell-chart-redesign.jpg'"/></div>
+            <div class="frame" style="--a: 1.674"><img src="https://public.tableau.com/views/MediaUseSocialPlatformsandEngagementTypesAcrossAgeGroupsEU2025/Bubbledashboard.png?:display_static_image=y&amp;:showVizHome=no" alt="Final bubble matrix redesign, full dashboard" width="1299" height="776" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-03-bubble-matrix-redesign.jpg'"/></div>
+            <div class="frame" style="--a: 1.433"><img src="https://public.tableau.com/views/SummertourismconcentrationacrossEuropesNUTS2regions2023/DashboardMapdotplot.png?:display_static_image=y&amp;:showVizHome=no" alt="Final choropleth map and dot plot redesign, full dashboard" width="1399" height="976" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-04-choropleth-map-redesign.jpg'"/></div>
+          </div>
+        </div>
+        <div class="label">
+          <h3><a href="casestudy_infoviz.html">Information Visualization Redesign</a></h3>
+          <p class="desc">Critiques and redesigns of three published EU data visualizations, applying Cleveland &amp; McGill’s perceptual rankings and Tufte’s data-ink ratio, from Excel prototypes through class feedback to interactive Tableau Public dashboards.</p>
+          <p class="credit">Human Factors of Visual Display Systems, Fall 2026</p>
+          <span class="open" aria-hidden="true">View case study</span>
+        </div>
+      </article>
+
+      <!-- Mobile app evaluation -->
+      <article class="piece">
+        <div class="plate">
+          <div class="hang">
+            <div class="frame" style="--a: 2.043"><svg viewBox="0 0 960 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hierarchical task analysis: log a completed oil change" style="width:100%;height:100%;display:block" xmlns="http://www.w3.org/2000/svg"><defs><filter id="hs" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#000" flood-opacity=".10"/></filter></defs><g stroke="#c7c7cc" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M480 76 V98 M96 98 H864"/><path d="M96 98 V116"/><path d="M288 98 V116"/><path d="M480 98 V116"/><path d="M672 98 V116"/><path d="M864 98 V116"/><path d="M96 172 V420.0"/><path d="M288 172 V420.0"/><path d="M480 172 V292.0"/><path d="M672 172 V420.0"/></g><rect x="360" y="20" width="240" height="56" rx="16" fill="#1d1d1f" filter="url(#hs)"/><text x="480" text-anchor="middle" dominant-baseline="central" fill="#a1a1a6" style="font-family:var(--sans);font-size:11px;font-weight:600"><tspan x="480" y="39.0">OVERALL GOAL</tspan></text><text x="480" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:16px;font-weight:600"><tspan x="480" y="58.0">Log a completed oil change</tspan></text><rect x="12" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="96" y="144.0">Add Vehicle to App</tspan></text><rect x="20" y="200" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="96" y="219.9">Open app and</tspan><tspan x="96" y="236.1">tap “add car”</tspan></text><rect x="20" y="264" width="152" height="56" rx="12" fill="#fff4d1" stroke="#f0c14b" stroke-width="1.2" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="96" y="283.9">Enter VIN or</tspan><tspan x="96" y="300.1">license plate number</tspan></text><rect x="20" y="328" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="96" y="356.0">Enter state/province</tspan></text><rect x="20" y="392" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="96" y="420.0">Tap “search”</tspan></text><rect x="204" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="288" y="134.9">Verify and confirm</tspan><tspan x="288" y="153.1">vehicle details</tspan></text><rect x="212" y="200" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="288" y="219.9">Select “Yes this</tspan><tspan x="288" y="236.1">is my car”</tspan></text><rect x="212" y="264" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="288" y="292.0">Verify ZIP code</tspan></text><rect x="212" y="328" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="288" y="356.0">Verify total mileage</tspan></text><rect x="212" y="392" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="288" y="420.0">Verify yearly mileage</tspan></text><rect x="396" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="480" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="480" y="134.9">Navigate to service</tspan><tspan x="480" y="153.1">category</tspan></text><rect x="404" y="200" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="480" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="480" y="219.9">Navigate to</tspan><tspan x="480" y="236.1">“Oil Change”</tspan></text><rect x="404" y="264" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="480" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="480" y="283.9">Tap “Add</tspan><tspan x="480" y="300.1">Service Record”</tspan></text><rect x="588" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="672" y="134.9">Enter service</tspan><tspan x="672" y="153.1">record details</tspan></text><rect x="596" y="200" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="672" y="219.9">Select date of</tspan><tspan x="672" y="236.1">oil change</tspan></text><rect x="596" y="264" width="152" height="56" rx="12" fill="#fff4d1" stroke="#f0c14b" stroke-width="1.2" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="672" y="283.9">Select oil change</tspan><tspan x="672" y="300.1">location</tspan></text><rect x="596" y="328" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="672" y="339.8">Enter odometer</tspan><tspan x="672" y="356.0">reading at time</tspan><tspan x="672" y="372.2">of service</tspan></text><rect x="596" y="392" width="152" height="56" rx="12" fill="#fff4d1" stroke="#f0c14b" stroke-width="1.2" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="672" y="403.8">Select any other</tspan><tspan x="672" y="420.0">work done on car,</tspan><tspan x="672" y="436.2">if applicable</tspan></text><rect x="780" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="864" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="864" y="144.0">Save service record</tspan></text></svg></div>
+          </div>
+        </div>
+        <div class="label">
+          <h3><a href="casestudy_carfax.html">Mobile App Usability Evaluation</a></h3>
+          <p class="desc">A hierarchical task analysis and heuristic evaluation of a mobile app’s task flows, with the pain points translated into Figma redesign mockups and a moderated usability test planned next.</p>
+          <p class="credit">Self-directed project, Fall 2026</p>
+          <span class="open" aria-hidden="true">View case study</span>
+        </div>
+      </article>
+
+      <!-- Switch 2 -->
+      <article class="piece">
+        <div class="plate">
+          <div class="hang">
+            <div class="frame" style="--a: 1.782"><img loading="lazy" decoding="async" src="images/home-09-redesigned-nintendo-switch-2-home-screen.jpg" alt="Redesigned Nintendo Switch 2 home screen with the Mario theme" width="900" height="505"/></div>
+          </div>
+        </div>
+        <div class="label">
+          <h3><a href="casestudy_switch2.html">Nintendo Switch 2 UI Usability Test &amp; Figma Prototypes</a></h3>
+          <p class="desc">The wireframe and lo-fi and hi-fi Figma prototypes for a three-person team’s usability evaluation of the Switch 2 home screen, with every change drawn from a test finding and grounded in HFE principles.</p>
+          <p class="credit">Human Factors System Design, Fall 2026</p>
+          <span class="open" aria-hidden="true">View case study</span>
+        </div>
+      </article>
+
     </div>
-    <div class="head-row">
-      <img class="album-cover" id="songCover" alt="" hidden>
-      <div>
-        <p class="meta" id="songMeta"></p>
-        <h1 id="songTitle"></h1>
+  </div>
+</section>
+
+<section class="room" id="research" aria-labelledby="research-heading">
+  <div class="wrap">
+    <h2 id="research-heading">Research</h2>
+    <ul class="cv">
+      <li>
+        <p class="when">Fall 2026–present</p>
+        <div>
+          <h3>Human IMPaC-T Lab</h3>
+          <p class="where">Research Assistant<br/>Virginia Tech, Blacksburg, VA</p>
+        </div>
+        <div>
+          <p>Support a study on how air- versus bone-conduction 40 Hz audio affects attention during computer tasks, collecting attention and performance data from participants as they complete cognitive tasks.</p>
+          <p class="methods">40 Hz audio, bone conduction, attention, data collection</p>
+        </div>
+      </li>
+      <li>
+        <p class="when">Jan 2025–May 2026</p>
+        <div>
+          <h3>Human Development Lab</h3>
+          <p class="where">Principal Investigator<br/>James Madison University, Harrisonburg, VA</p>
+        </div>
+        <div>
+          <p>Designed and ran an IRB-approved study with 200+ participants while serving as Principal Investigator. Deployed three Qualtrics instruments and conducted a full statistical analysis in SPSS examining how sleep and mental health jointly predict cognitive performance. Presented findings at both the 2025 and 2026 JMU Psychology Symposium.</p>
+          <p class="methods">IRB protocol, Qualtrics, SPSS, regression, symposium presenter</p>
+        </div>
+      </li>
+      <li>
+        <p class="when">Aug 2024–Dec 2024</p>
+        <div>
+          <h3>Auditory Perception Lab</h3>
+          <p class="where">Research Assistant<br/>James Madison University, Harrisonburg, VA</p>
+        </div>
+        <div>
+          <p>Contributed to research on categorical perception and working memory under cognitive load. Designed an experiment examining how background music affects backward digit span performance, configured 43 DirectRT trial files, and administered 20+ participant sessions of computer-based auditory tasks.</p>
+          <p class="methods">DirectRT, cognitive load, working memory, participant testing</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="room" id="about" aria-labelledby="about-heading">
+  <div class="wrap">
+    <h2 id="about-heading">About me</h2>
+    <div class="about-grid">
+      <div class="about-intro">
+        <img class="portrait" src="images/home-01-joseph-brazina.jpg" alt="Joseph Brazina" loading="lazy" decoding="async" width="1984" height="1981"/>
+        <div>
+          <p>I am a Human Factors Engineering M.Eng. student at Virginia Tech with a Cum Laude B.S. in Psychology from JMU. My expertise sits at the intersection of human perception, cognitive science, and systems design, allowing me to leverage human cognition and perception to build intuitive, user-centered technologies. I’m driven to take complex data and systems and design the interfaces and interactions that allow the user to succeed.</p>
+          <p>I’m especially interested in roles across aerospace, automotive, defense, and UX, where interface design directly shapes human performance.</p>
+          <p class="where">Based in Ashburn, VA, in the Washington, D.C. metro area. Open to full-time onsite, hybrid, and remote roles.</p>
+        </div>
       </div>
-      <div class="key"><div class="legend" id="songBands"></div></div>
-    </div>
-    <div class="stage" id="stage">
-      <div class="plot" id="plot" tabindex="0" role="slider" aria-label="Playback position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00">
-        <canvas id="cv"></canvas>
+      <div class="facts">
+        <h3>Education</h3>
+        <div class="degree-block">
+          <p class="degree">M.Eng., Industrial &amp; Systems Engineering</p>
+          <p class="detail">Human Factors Engineering &amp; Ergonomics<br/>Virginia Tech, expected May 2028</p>
+        </div>
+        <div class="degree-block">
+          <p class="degree">B.S., Psychology, Minor in Sociology</p>
+          <p class="detail">James Madison University, graduated May 2026<br/>GPA 3.50, major GPA 3.75, Cum Laude</p>
+        </div>
+        <h3>Tools &amp; methods</h3>
+        <ul class="tools">
+          <li>Figma</li><li>UI prototyping</li><li>Heuristic evaluation</li><li>Task analysis</li>
+          <li>Experimental design</li><li>ANOVA / regression</li><li>Mediation analysis</li><li>SPSS</li>
+          <li>Qualtrics</li><li>DirectRT</li><li>Tableau</li><li>Excel</li>
+        </ul>
+        <h3>Memberships &amp; honors</h3>
+        <ul class="honors">
+          <li>Human Factors &amp; Ergonomics Society</li>
+          <li>Institute for Industrial &amp; Systems Engineers</li>
+          <li>Psi Chi</li>
+          <li>JMU Psychology Research Symposium, 2025 and 2026</li>
+          <li>Cum Laude Honors</li>
+        </ul>
       </div>
-      <section class="micro" id="micro" hidden aria-labelledby="microTitle">
-        <div class="plot" id="microPlot"><canvas id="mcv"></canvas></div>
-        <button class="micro-x" id="microX" aria-label="Close the close-up" title="Close (Esc)">×</button>
-        <button class="micro-x micro-mag" id="microMag" aria-pressed="false" aria-label="Magnifier" title="Magnifier (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-        <canvas class="lens" id="lens" hidden></canvas>
-      </section>
     </div>
-    <div class="micro-head" id="microHead" hidden></div>
-    <p class="hint" id="songHint">Click to play · double-click for a 20-second close-up · point at the ring for its frequency · <kbd>Space</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> ±5 s · <kbd>Esc</kbd> back</p>
-    <p class="hint" id="microHint" hidden><span id="microTitle">Close-up: 20 s around the playhead (at 6 o’clock), from the outlined slice</span> · click it to play from there · <kbd>M</kbd> magnifier · <kbd>Esc</kbd> or × closes it</p>
-  </section>
+  </div>
+</section>
+
 </main>
 
-<footer id="footer" hidden>
-  Analysed songs are saved in this browser so they open instantly next time.
-  <button class="linkish" id="forget">Forget saved analysis</button> · <button class="linkish refs-open">References</button>
+<section class="contact" id="contact" aria-labelledby="contact-heading">
+  <div class="wrap">
+    <h2 id="contact-heading">Open to opportunities</h2>
+    <p>I’m actively looking for UX/UI, human factors, and cognitive engineering internships for Summer 2027. If my background fits what your team is working on, I’d love to talk.</p>
+    <a class="email" href="mailto:jbrazina2324@gmail.com">jbrazina2324@gmail.com</a>
+    <div class="contact-links">
+      <a class="btn" href="https://linkedin.com/in/joseph-brazina" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="Joseph_Brazina_Resume.pdf" target="_blank" rel="noopener">Download résumé</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Joseph Brazina</span>
+    <span>Human Factors &amp; UX, Virginia Tech M.Eng.</span>
+  </div>
 </footer>
 
-<dialog class="refs" id="howto" aria-labelledby="howtoTitle">
-  <div class="refs-head"><h2 id="howtoTitle">How to read this</h2><button class="ghost" id="howtoClose" aria-label="Close">Close</button></div>
-  <h3>Each circle</h3>
-  <p class="howto-p">Each circle is one album with its songs placed end to end, running clockwise from the mark at 12 o’clock. Every album fills its whole circle, so the circles compare the shape of each album rather than its length (lengths are listed beside each one).</p>
-  <h3>The ring</h3>
-  <p class="howto-p">Low frequencies sit on the inner edge of the ring and high frequencies on the outer edge. Every album shares one loudness scale: lighter color means louder sound. Each album takes its hues from its own cover.</p>
-  <h3>The waveform inside</h3>
-  <p class="howto-p">The waveform is split into three rings: lows such as kicks and bass innermost, then mids such as vocals and instruments, then highs such as hi-hats and cymbals.</p>
-  <h3>Using it</h3>
-  <p class="howto-p">Albums load when you ask for them. Click a circle to play from that spot; double-click it or click the album’s name to open it. Click an artist’s name (or press <kbd>1</kbd>–<kbd>5</kbd>) to see just their albums, larger; <kbd>0</kbd> or <kbd>Esc</kbd> shows everyone again.</p>
-</dialog>
-<dialog class="refs" id="refs" aria-labelledby="refsTitle">
-  <div class="refs-head"><h2 id="refsTitle">References</h2><button class="ghost" id="refsClose" aria-label="Close references">Close</button></div>
-  <h3>Method</h3>
-  <ul>
-    <li>Tufte, E. R. (1990). <i>Envisioning information</i>. Graphics Press.</li>
-    <li>Tufte, E. R. (2001). <i>The visual display of quantitative information</i> (2nd ed.). Graphics Press.</li>
-    <li>Ottosson, B. (2020). <i>A perceptual color space for image processing</i> [Blog post]. <a href="https://bottosson.github.io/posts/oklab/" target="_blank" rel="noopener">https://bottosson.github.io/posts/oklab/</a></li>
-  </ul>
-  <h3>Albums</h3>
-  <ul>
-      <li>The Beatles. (1965). <i>Rubber soul</i> [Album]. Parlophone.</li>
-      <li>The Beatles. (1966). <i>Revolver</i> [Album]. Parlophone.</li>
-      <li>The Beatles. (1967). <i>Sgt. Pepper’s lonely hearts club band</i> [Album]. Parlophone.</li>
-      <li>Pink Floyd. (1973). <i>The dark side of the moon</i> [Album]. Harvest Records.</li>
-      <li>Pink Floyd. (1975). <i>Wish you were here</i> [Album]. Harvest Records.</li>
-      <li>Pink Floyd. (1977). <i>Animals</i> [Album]. Harvest Records.</li>
-      <li>Nujabes. (2003). <i>Metaphorical music</i> [Album]. Hydeout Productions.</li>
-      <li>Nujabes. (2005). <i>Modal soul</i> [Album]. Hydeout Productions.</li>
-      <li>Nujabes &amp; Shing02. (2015). <i>Luv(sic) hexalogy</i> [Album]. Hydeout Productions.</li>
-      <li>Kanye West. (2004). <i>The college dropout</i> [Album]. Roc-A-Fella Records.</li>
-      <li>Kanye West. (2008). <i>808s &amp; heartbreak</i> [Album]. Roc-A-Fella Records.</li>
-      <li>Kids See Ghosts. (2018). <i>Kids see ghosts</i> [Album]. GOOD Music; Def Jam Recordings.</li>
-      <li>Steve Lacy. (2019). <i>Apollo XXI</i> [Album]. 3qtr.</li>
-      <li>Steve Lacy. (2022). <i>Gemini rights</i> [Album]. L-M Records; RCA Records.</li>
-      <li>Steve Lacy. (2026). <i>Oh yeah?</i> [Album]. RCA Records.</li>
-  </ul>
-</dialog>
-<dialog class="lightbox" id="lightbox" aria-label="Album cover"><img id="lightImg" alt=""></dialog>
-<dialog class="wavebox" id="waveBox" aria-labelledby="wbTitle">
-  <canvas id="wbcv"></canvas>
-  <p class="wb-cap"><span id="wbTitle"></span><span id="wbKey"></span><span class="wb-hint">Point at a lane for its band · click to play from there · <kbd>Esc</kbd> closes</span></p>
-</dialog>
-<div id="tip" hidden></div>
-<canvas id="fly" hidden aria-hidden="true"></canvas>
-<div class="bar" id="bar" hidden>
-  <button class="play" id="play" aria-label="Play">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
-  </button>
-  <img class="bar-cover" id="barCover" alt="" hidden>
-  <div class="now"><span id="barTitle"></span><span class="clock"><span id="now">0:00</span> of <span id="total">0:00</span><span id="barWhere"></span></span></div>
-</div>
-
 <script>
-(() => {
-  // ---------- Settings ----------
-  // Used only when the page is hosted on GitHub Pages and music/manifest.json is missing.
-  const GITHUB = { owner: 'josephbrazina', repo: 'displays_tufte_info_viz_3' };
-  const MUSIC_DIR = 'music';
-
-  const FMIN = 30, FMAX = 12000, COLS = 1200, ROWS = 160, N = 4096, WIN = 20, MCPS = 120, MROWS = 200, MN = 2048;   // close-up: 20 s window, 120 columns a second
-  const QLO = -30, QHI = 70;          // stored dB range (quantised to 0–255)
-  const DLO = 0, DHI = 56;            // shared display range: same for every album
-  const AUDIO_RE = /\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|aif|aiff)$/i;
-  const IMAGE_RE = /\.(jpe?g|png|webp|gif)$/i;
-  const CACHE_VERSION = 'v1';
-
-  const $ = id => document.getElementById(id);
-  const cv = $('cv'), mcv = $('mcv'), plot = $('plot'), microEl = $('micro'), icon = $('icon');
-  const stage = $('stage'), microHead = $('microHead'), microHint = $('microHint'), fly = $('fly');
-  const FONT = '"Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif';
-
-  const S = {
-    view:'loading', artists:[], albums:[], focus:null, maxAlbumDur:1,
-    album:null, song:null, ctx:null,
-    play:null, src:null, playing:false, startedAt:0, offset:0, playToken:0,
-    cur:null, decoding:null, micro:null, layout:null, mlayout:null, hover:null,
-    chain: Promise.resolve()
-  };
-
-  const fmt = t => { t = Math.max(0, t || 0); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = Math.floor(t%60);
-    return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(s).padStart(2,'0'); };
-  const setStatus = (el, msg, err) => { el.textContent = msg; el.className = 'status' + (err ? ' error' : ''); };
-  const colors = () => {
-    const c = getComputedStyle(document.documentElement);
-    return { ink:c.getPropertyValue('--ink').trim(), muted:c.getPropertyValue('--muted').trim(),
-             wave:c.getPropertyValue('--wave').trim(), line:c.getPropertyValue('--line').trim(),
-             faint:c.getPropertyValue('--faint').trim(), bg:c.getPropertyValue('--bg').trim() };
-  };
-  const natural = (a,b) => a.localeCompare(b, undefined, { numeric:true, sensitivity:'base' });
-  const tidy = s => s.replace(/\.[^.\/]+$/, '').replace(/^\d{1,2}[\s._-]+/, '').replace(/_/g, ' ').replace(/:/g, '/').trim();   // macOS stores a typed “/” as “:”
-  const tidyFolder = s => s.replace(/^\d{1,2}[\s._-]+/, '').replace(/_/g, ' ').replace(/:/g, '/').trim();
-
-  // ---------- Signal processing ----------
-  function fft(re, im){
-    const n = re.length;
-    for (let i = 1, j = 0; i < n; i++){
-      let bit = n >> 1;
-      for (; j & bit; bit >>= 1) j ^= bit;
-      j ^= bit;
-      if (i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
-    }
-    for (let len = 2; len <= n; len <<= 1){
-      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), half = len >> 1;
-      for (let i = 0; i < n; i += len){
-        let cr = 1, ci = 0;
-        for (let k = 0; k < half; k++){
-          const a = i + k, b = a + half;
-          const tr = re[b]*cr - im[b]*ci, ti = re[b]*ci + im[b]*cr;
-          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
-          const ncr = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = ncr;
-        }
-      }
-    }
-  }
-  function audioCtx(){ if (!S.ctx) S.ctx = new (window.AudioContext || window.webkitAudioContext)(); return S.ctx; }
-  function decode(ab){
-    const ctx = audioCtx();
-    return new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
-  }
-  function toMono(buf){
-    const len = buf.length, chs = buf.numberOfChannels, mono = new Float32Array(len);
-    for (let c = 0; c < chs; c++){ const d = buf.getChannelData(c); for (let i = 0; i < len; i++) mono[i] += d[i] / chs; }
-    return mono;
-  }
-  function envelope(mono, cols){
-    const len = mono.length, hop = len / cols, peak = new Float32Array(cols), rms = new Float32Array(cols);
-    for (let c = 0; c < cols; c++){
-      const a = Math.floor(c*hop), b = Math.min(len, Math.floor((c+1)*hop));
-      let pk = 0, sq = 0;
-      for (let i = a; i < b; i++){ const v = mono[i], x = Math.abs(v); if (x > pk) pk = x; sq += v*v; }
-      peak[c] = Math.min(1, pk); rms[c] = Math.sqrt(sq / Math.max(1, b-a));
-    }
-    return { peak, rms };
-  }
-  async function computeDb(mono, sr, start, end, cols, rows, n, yieldEvery){
-    const len = mono.length, span = end - start;
-    const win = new Float32Array(n); for (let i = 0; i < n; i++) win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(n-1));
-    const fmax = Math.min(FMAX, sr/2), ratio = fmax / FMIN;
-    const offset = 20*Math.log10(4096/n);   // keeps smaller windows on the same dB scale
-    const b0 = new Int32Array(rows), b1 = new Int32Array(rows);
-    for (let r = 0; r < rows; r++){
-      const f0 = FMIN * Math.pow(ratio, r/rows), f1 = FMIN * Math.pow(ratio, (r+1)/rows);
-      b0[r] = Math.floor(f0*n/sr); b1[r] = Math.max(b0[r]+1, Math.ceil(f1*n/sr));
-    }
-    const db = new Float32Array(cols*rows), re = new Float32Array(n), im = new Float32Array(n);
-    for (let c = 0; c < cols; c++){
-      const centre = Math.floor(start + (c+0.5)*span/cols) - n/2;
-      for (let i = 0; i < n; i++){ const k = centre + i; re[i] = (k >= 0 && k < len ? mono[k] : 0) * win[i]; im[i] = 0; }
-      fft(re, im);
-      for (let r = 0; r < rows; r++){
-        let m = 0;
-        for (let b = b0[r]; b < b1[r]; b++){ const v = re[b]*re[b] + im[b]*im[b]; if (v > m) m = v; }
-        db[c*rows + r] = 10*Math.log10(m + 1e-12) + offset;
-      }
-      if (yieldEvery && c % yieldEvery === 0) await new Promise(r => setTimeout(r));
-    }
-    return { db, fmax };
-  }
-  const quantise = db => { const q = new Uint8Array(db.length), k = 255/(QHI-QLO);
-    for (let i = 0; i < db.length; i++) q[i] = Math.max(0, Math.min(255, Math.round((db[i]-QLO)*k))); return q; };
-
-  // ---------- Color (OKLab) ----------
-  const DEFAULT_STOPS = [[0,[14,24,52]],[0.3,[34,72,128]],[0.55,[30,140,140]],[0.78,[140,196,120]],[1,[250,240,170]]];
-  const toLin = v => { v /= 255; return v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
-  const toSrgb = v => { v = Math.min(1, Math.max(0, v)); return 255*(v <= 0.0031308 ? 12.92*v : 1.055*Math.pow(v, 1/2.4) - 0.055); };
-  function toOk(c){
-    const r = toLin(c[0]), g = toLin(c[1]), b = toLin(c[2]);
-    const l = Math.cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b);
-    const m = Math.cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b);
-    const s = Math.cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b);
-    return [0.2104542553*l + 0.7936177850*m - 0.0040720468*s, 1.9779984951*l - 2.4285922050*m + 0.4505937099*s, 0.0259040371*l + 0.7827717662*m - 0.8086757660*s];
-  }
-  function okToLin([L,a,b]){
-    const l = Math.pow(L + 0.3963377774*a + 0.2158037573*b, 3), m = Math.pow(L - 0.1055613458*a - 0.0638541728*b, 3), s = Math.pow(L - 0.0894841775*a - 1.2914855480*b, 3);
-    return [4.0767416621*l - 3.3077115913*m + 0.2309699292*s, -1.2684380046*l + 2.6097574011*m - 0.3413193965*s, -0.0041960771*l - 0.7034186231*m + 1.7076147010*s];
-  }
-  function fromOk(o){
-    let [L,a,b] = o;
-    for (let k = 0; k < 40; k++){
-      const lin = okToLin([L,a,b]);
-      if (Math.min(...lin) >= -1e-4 && Math.max(...lin) <= 1.0001) return lin.map(toSrgb);
-      a *= 0.92; b *= 0.92;
-    }
-    return okToLin([L,a,b]).map(toSrgb);
-  }
-  function cmapWith(stops, v){
-    v = Math.min(1, Math.max(0, v));
-    for (let i = 1; i < stops.length; i++){
-      if (v <= stops[i][0]){
-        const [p0,c0] = stops[i-1], [p1,c1] = stops[i], t = (v-p0)/(p1-p0), o0 = toOk(c0), o1 = toOk(c1);
-        return fromOk([o0[0]+(o1[0]-o0[0])*t, o0[1]+(o1[1]-o0[1])*t, o0[2]+(o1[2]-o0[2])*t]);
-      }
-    }
-    return stops[stops.length-1][1];
-  }
-  // Maps a stored 0–255 value straight to a color, through the shared display range
-  function buildLut(stops){
-    const lut = new Uint8ClampedArray(256*3);
-    for (let q = 0; q < 256; q++){
-      const db = QLO + q/255*(QHI-QLO), c = cmapWith(stops, (db - DLO)/(DHI - DLO));
-      lut[q*3] = c[0]; lut[q*3+1] = c[1]; lut[q*3+2] = c[2];
-    }
-    return lut;
-  }
-  function rampCss(stops){
-    const s = []; for (let i = 0; i <= 12; i++){ const c = cmapWith(stops, i/12).map(Math.round); s.push('rgb(' + c.join(',') + ') ' + Math.round(i/12*100) + '%'); }
-    return 'linear-gradient(to right, ' + s.join(', ') + ')';
-  }
-  const lum = c => (0.299*c[0] + 0.587*c[1] + 0.114*c[2]) / 255;
-  function rgbToHsv([r,g,b]){
-    r /= 255; g /= 255; b /= 255;
-    const mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx - mn;
-    let h = 0;
-    if (d){ h = mx === r ? ((g-b)/d) % 6 : mx === g ? (b-r)/d + 2 : (r-g)/d + 4; h /= 6; if (h < 0) h += 1; }
-    return [h, mx ? d/mx : 0, mx];
-  }
-  function hsvToRgb([h,s,v]){
-    const i = Math.floor(h*6), f = h*6 - i, p = v*(1-s), q = v*(1-f*s), t = v*(1-(1-f)*s);
-    const [r,g,b] = [[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][((i % 6) + 6) % 6];
-    return [r*255, g*255, b*255];
-  }
-  // Even lightness steps from dark to light, whatever the cover's hues
-  const relight = cols => cols.map((c, i) => { const o = toOk(c); return fromOk([0.18 + 0.78*i/(cols.length-1), o[1], o[2]]); });
-  // A cover set inside a plain frame (such as Wish You Were Here's white border) is cropped to its picture first
-  function pictureBox(g, size){
-    const d = g.getImageData(0, 0, size, size).data, at = (x, y) => { const i = (y*size + x)*4; return [d[i], d[i+1], d[i+2]]; };
-    const ring = []; for (let k = 0; k < size; k++) ring.push(at(k,0), at(k,size-1), at(0,k), at(size-1,k));
-    const bg = [0,1,2].map(c => ring.map(p => p[c]).sort((a,b) => a-b)[ring.length >> 1]);
-    const far = p => Math.abs(p[0]-bg[0]) + Math.abs(p[1]-bg[1]) + Math.abs(p[2]-bg[2]);
-    if (ring.filter(p => far(p) < 30).length < ring.length*0.85) return null;   // no plain frame
-    let x0 = size, y0 = size, x1 = -1, y1 = -1;
-    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (far(at(x,y)) > 45){ x0 = Math.min(x0,x); x1 = Math.max(x1,x); y0 = Math.min(y0,y); y1 = Math.max(y1,y); }
-    const w = x1 - x0 + 1, h = y1 - y0 + 1;
-    if (x1 < 0 || w*h > size*size*0.85 || w*h < size*size*0.12) return null;
-    if (x0 < 3 || y0 < 3 || x1 > size-4 || y1 > size-4) return null;   // the picture must sit inside the frame on every side
-    const m = 1;   // step inside the picture's edge
-    return [x0 + m, y0 + m, w - 2*m, h - 2*m].map(v => v / size);
-  }
-  function extractPalette(img){
-    const size = 64, cnv = document.createElement('canvas'); cnv.width = size; cnv.height = size;
-    const g = cnv.getContext('2d'); g.drawImage(img, 0, 0, size, size);
-    const box = pictureBox(g, size);
-    if (box){
-      const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
-      g.clearRect(0, 0, size, size);
-      g.drawImage(img, box[0]*W, box[1]*H, box[2]*W, box[3]*H, 0, 0, size, size);
-    }
-    const d = g.getImageData(0, 0, size, size).data, px = [];
-    for (let i = 0; i < d.length; i += 4) px.push([d[i], d[i+1], d[i+2]]);
-    const byLum = px.slice().sort((a,b) => lum(a) - lum(b));
-    const darkSet = byLum.slice(0, Math.max(1, Math.floor(px.length*0.08)));
-    let dark = [0,1,2].map(k => darkSet.reduce((s,p) => s + p[k], 0) / darkSet.length);
-    if (lum(dark) > 0.12){ const s = 0.1 / lum(dark); dark = dark.map(v => v*s); }
-
-    // Vivid hues first; a softly colored photo (sky, sand, flame) falls back to its gentler hues, strengthened
-    let vivid = px.map(p => [p, rgbToHsv(p)]).filter(([, h]) => h[1] > 0.4 && h[2] > 0.3), boost = 1.2;
-    if (vivid.length < px.length*0.02){
-      const soft = px.map(p => [p, rgbToHsv(p)]).filter(([, h]) => h[1] > 0.16 && h[2] > 0.3);
-      if (soft.length >= px.length*0.15){ vivid = soft; boost = 1.9; }
-    }
-    let cols = [];
-    if (vivid.length >= px.length*0.02){
-      const B = 24, bins = Array.from({ length:B }, () => []);
-      vivid.forEach(([p, h]) => bins[Math.floor(h[0]*B) % B].push([p, h]));
-      const score = bins.map(b => b.length ? b.length * b.reduce((s, [, h]) => s + h[1], 0) / b.length : 0);
-      const total = score.reduce((a,b) => a+b, 0), picks = [];
-      [...score.keys()].sort((a,b) => score[b] - score[a]).forEach(b => {
-        if (picks.length >= 4 || score[b] < total*0.03) return;
-        if (picks.every(p => Math.min((b-p+B) % B, (p-b+B) % B)*(360/B) >= 45)) picks.push(b);
-      });
-      cols = picks.map(b => {
-        const mean = [0,1,2].map(k => bins[b].reduce((s, [p]) => s + p[k], 0) / bins[b].length);
-        const [h,s,v] = rgbToHsv(mean);
-        return hsvToRgb([h, Math.min(1, s*boost), Math.min(1, v*1.05)]);
-      });
-    }
-    if (!cols.length){
-      // A mostly colorless cover: use its middle and light tones
-      cols = [byLum[Math.floor(px.length*0.5)], byLum[Math.floor(px.length*0.85)]];
-    }
-    cols.sort((a,b) => lum(a) - lum(b));
-    const top = cols[cols.length-1];
-    return relight([dark, ...cols, top.map(v => v + (255-v)*0.55)]).map((c, i, arr) => [i/(arr.length-1), c.map(Math.round)]);
-  }
-
-  // ---------- Tags (ID3v2.3/2.4) ----------
-  function decodeText(body){
-    const enc = body[0]; let data = body.subarray(1), label = 'iso-8859-1';
-    if (enc === 1){
-      if (data[0] === 0xFE && data[1] === 0xFF){ label = 'utf-16be'; data = data.subarray(2); }
-      else { label = 'utf-16le'; if (data[0] === 0xFF && data[1] === 0xFE) data = data.subarray(2); }
-    } else if (enc === 2) label = 'utf-16be';
-    else if (enc === 3) label = 'utf-8';
-    return new TextDecoder(label).decode(data).replace(/\0[\s\S]*$/, '').trim();
-  }
-  function readTags(u8){
-    try {
-      if (u8[0] !== 0x49 || u8[1] !== 0x44 || u8[2] !== 0x33 || u8[3] < 3) return {};
-      const ver = u8[3], ss = (b,o) => (b[o]&0x7f)<<21 | (b[o+1]&0x7f)<<14 | (b[o+2]&0x7f)<<7 | (b[o+3]&0x7f);
-      const be = (b,o) => ((b[o]<<24) | (b[o+1]<<16) | (b[o+2]<<8) | b[o+3]) >>> 0;
-      const buf = u8.subarray(10, 10 + ss(u8, 6));
-      let p = (u8[5] & 0x40) ? (ver === 4 ? ss(buf, 0) : be(buf, 0) + 4) : 0;
-      const out = {};
-      while (p + 10 <= buf.length){
-        const id = String.fromCharCode(buf[p], buf[p+1], buf[p+2], buf[p+3]);
-        if (!/^[A-Z0-9]{4}$/.test(id)) break;
-        const fs = ver === 4 ? ss(buf, p+4) : be(buf, p+4);
-        if (fs <= 0) break;
-        if (id === 'TIT2') out.title = decodeText(buf.subarray(p+10, p+10+fs));
-        p += 10 + fs;
-      }
-      return out;
-    } catch (e){ return {}; }
-  }
-
-  // ---------- Saved analysis (IndexedDB) ----------
-  let dbp = null;
-  function idb(){
-    if (!dbp) dbp = new Promise((res, rej) => {
-      try {
-        const r = indexedDB.open('albums-as-sound', 1);
-        r.onupgradeneeded = () => r.result.createObjectStore('tracks');
-        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-      } catch (e){ rej(e); }
+  // Looping stimulus clips: keep them playing (some browsers pause autoplay),
+  // but leave them still for visitors who ask for reduced motion.
+  (function () {
+    const videos = document.querySelectorAll('video[autoplay]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const play = v => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    videos.forEach(v => {
+      v.muted = true;
+      if (reduce.matches) { v.removeAttribute('autoplay'); v.pause(); return; }
+      v.addEventListener('loadeddata', () => play(v));
+      v.addEventListener('pause', () => { if (!document.hidden && !reduce.matches) setTimeout(() => play(v), 50); });
+      play(v);
     });
-    return dbp;
-  }
-  async function cacheGet(key){
-    try { const db = await idb(); return await new Promise((res) => {
-      const r = db.transaction('tracks').objectStore('tracks').get(CACHE_VERSION + '|' + key);
-      r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e){ return null; }
-  }
-  async function cachePut(key, val){
-    try { const db = await idb(); await new Promise((res) => {
-      const tx = db.transaction('tracks', 'readwrite'); tx.objectStore('tracks').put(val, CACHE_VERSION + '|' + key);
-      tx.oncomplete = res; tx.onerror = res; tx.onabort = res; }); } catch (e){}
-  }
-  async function cacheClear(){
-    try { const db = await idb(); await new Promise((res) => {
-      const tx = db.transaction('tracks', 'readwrite'); tx.objectStore('tracks').clear(); tx.oncomplete = res; tx.onerror = res; }); } catch (e){}
-  }
-
-  // ---------- Finding the music ----------
-  const encodePath = p => p.split('/').map(encodeURIComponent).join('/');
-  async function fetchJson(url){ const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
-
-  async function discover(){
-    // 1. A list of files in music/manifest.json (works on any web host)
-    try {
-      const r = await fetch(MUSIC_DIR + '/manifest.json', { cache:'no-cache' });
-      if (r.ok){
-        const j = await r.json(), list = Array.isArray(j) ? j : (j.files || []);
-        const files = list.map(p => String(p).replace(/^\.?\//, '')).map(p => p.startsWith(MUSIC_DIR + '/') ? p : MUSIC_DIR + '/' + p)
-          .map(p => ({ rel: p.slice(MUSIC_DIR.length + 1), src: encodePath(p), key: p }));
-        if (files.length) return files;
-      }
-    } catch (e){}
-    // 2. On GitHub Pages, ask GitHub which files are in the repository
-    if (/\.github\.io$/i.test(location.hostname)){
-      try {
-        const owner = location.hostname.split('.')[0] || GITHUB.owner;
-        const seg = location.pathname.split('/').filter(Boolean)[0];
-        const repo = seg && !/\.html?$/i.test(seg) ? seg : (owner + '.github.io');
-        const info = await fetchJson('https://api.github.com/repos/' + owner + '/' + repo);
-        const tree = await fetchJson('https://api.github.com/repos/' + owner + '/' + repo + '/git/trees/' + encodeURIComponent(info.default_branch) + '?recursive=1');
-        const files = tree.tree.filter(n => n.type === 'blob' && n.path.startsWith(MUSIC_DIR + '/'))
-          .map(n => ({ rel: n.path.slice(MUSIC_DIR.length + 1), src: encodePath(n.path), key: n.path + '@' + n.sha }));
-        if (files.length) return files;
-      } catch (e){}
-    }
-    return null;
-  }
-
-  function buildLibrary(files){
-    const artists = new Map();
-    files.forEach(f => {
-      const segs = f.rel.split('/').filter(Boolean);
-      if (segs.length < 3) return;
-      const name = segs[segs.length-1];
-      if (name.startsWith('.')) return;
-      const isAudio = AUDIO_RE.test(name), isImage = IMAGE_RE.test(name);
-      if (!isAudio && !isImage) return;
-      const [artistKey, albumKey] = segs;
-      if (!artists.has(artistKey)) artists.set(artistKey, { key:artistKey, name:tidyFolder(artistKey), albums:new Map() });
-      const ar = artists.get(artistKey);
-      if (!ar.albums.has(albumKey)) ar.albums.set(albumKey, { key:albumKey, name:tidyFolder(albumKey), artist:ar, files:[], images:[] });
-      const al = ar.albums.get(albumKey);
-      (isAudio ? al.files : al.images).push(f);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !reduce.matches) videos.forEach(play);
     });
-    const out = [...artists.values()].sort((a,b) => natural(a.key, b.key)).map(ar => {
-      ar.albums = [...ar.albums.values()].filter(al => al.files.length).sort((a,b) => natural(a.key, b.key)).map(al => {
-        al.files.sort((a,b) => natural(a.rel, b.rel));
-        const pref = al.images.find(i => /cover|folder|front|album/i.test(i.rel.split('/').pop())) || al.images[0];
-        al.cover = pref ? pref.src : null;
-        al.tracks = al.files.map((f, i) => ({ album:al, no:i+1, idx:i, src:f.src, key:f.key, title:tidy(f.rel.split('/').pop()), status:'idle' }));
-        al.status = 'idle'; al.stops = DEFAULT_STOPS; al.lut = buildLut(DEFAULT_STOPS); al.dur = 0;
-        delete al.files; delete al.images;
-        return al;
-      });
-      return ar;
-    }).filter(ar => ar.albums.length);
-    return out;
-  }
-
-  async function getBytes(src){
-    if (src instanceof File) return src.arrayBuffer();
-    const r = await fetch(src); if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.arrayBuffer();
-  }
-  function srcUrl(src){ return src instanceof File ? URL.createObjectURL(src) : src; }
-
-  async function start(files){
-    S.artists = buildLibrary(files);
-    S.albums = S.artists.flatMap(a => a.albums);
-    if (!S.albums.length){
-      showView('pick');
-      setStatus($('pickStatus'), 'No albums were found. The music folder should hold artist folders, each with album folders containing songs.', true);
-      return;
-    }
-    S.focus = artistFromHash();   // e.g. …/#pink-floyd opens on that artist
-    buildMatrix();
-    showView('overview');
-    S.albums.forEach(al => loadCover(al));
-    // Albums analysed before open straight away from saved data
-    for (const al of S.albums) await restoreAlbum(al);
-    if (S.focus) S.focus.albums.forEach(queueAlbum);
-  }
-
-  // ---------- Covers ----------
-  function loadCover(al){
-    if (!al.cover) return;
-    const url = srcUrl(al.cover);
-    al.coverUrl = url;
-    al.thumb.src = url; al.thumb.hidden = false;
-    const img = new Image();
-    img.onload = () => {
-      try { al.stops = extractPalette(img); al.lut = buildLut(al.stops); } catch (e){}
-      al.tracks.forEach(t => { t.base = null; t.sbase = null; });
-      al.base = null;
-      drawAll();
-    };
-    img.src = url;
-  }
-
-  // ---------- Analysing albums ----------
-  function trackData(t, d){
-    Object.assign(t, { dur:d.dur, sr:d.sr, fmax:d.fmax, peak:d.peak, rms:d.rms, q:d.q, q0:d.q, peak0:d.peak, rms0:d.rms, gain:0, status:'ready' });
-    // Song names always come from the file name, never from tags inside the file
-  }
-  async function restoreAlbum(al){
-    if (al.status !== 'idle') return;
-    const got = [];
-    for (const t of al.tracks){ const d = await cacheGet(t.key); if (!d) return; got.push(d); }
-    al.tracks.forEach((t, i) => trackData(t, got[i]));
-    finishAlbum(al);
-  }
-  function queueAlbum(al){
-    if (al.status === 'ready' || al.status === 'loading' || al.status === 'queued') return S.chain;
-    al.status = 'queued'; drawCell(al);
-    S.chain = S.chain.then(() => analyseAlbum(al));
-    return S.chain;
-  }
-  async function analyseAlbum(al){
-    al.status = 'loading'; al.progress = 0; drawCell(al);
-    let failed = 0;
-    for (const t of al.tracks){
-      if (t.status === 'ready') continue;
-      al.progress = t.no; drawCell(al);
-      if (S.view === 'album' && S.album === al) setStatus($('albumStatus'), 'Analysing song ' + t.no + ' of ' + al.tracks.length + '…');
-      t.status = 'working'; drawTile(t);
-      try {
-        const cached = await cacheGet(t.key);
-        if (cached) trackData(t, cached);
-        else {
-          const ab = await getBytes(t.src);
-          const tags = readTags(new Uint8Array(ab, 0, Math.min(ab.byteLength, 4e6)));
-          const buf = await decode(ab);
-          const mono = toMono(buf), env = envelope(mono, COLS);
-          const r = await computeDb(mono, buf.sampleRate, 0, mono.length, COLS, ROWS, N, 100);
-          const d = { dur:buf.duration, sr:buf.sampleRate, fmax:r.fmax, peak:env.peak, rms:env.rms, q:quantise(r.db), title:tags.title || '' };
-          trackData(t, d);
-          cachePut(t.key, d);
-        }
-      } catch (e){ t.status = 'error'; failed++; }
-      if (S.view === 'album' && S.album === al){ updateAlbumHeader(); sizeTiles(); }
-    }
-    al.failed = failed;
-    finishAlbum(al);
-  }
-  // Level-match outliers: a song more than LM_GAP dB quieter than its album's typical (median) level
-  // is raised to LM_GAP dB below that level. Every other song stays on the shared loudness scale.
-  const LM_GAP = 10, LM_MAX = 30;
-  function songLevel(t){
-    let sum = 0; for (let i = 0; i < t.rms0.length; i++) sum += t.rms0[i]*t.rms0[i];
-    return 10*Math.log10(sum / t.rms0.length + 1e-12);
-  }
-  function setGain(t, g){
-    if (Math.abs((t.gain || 0) - g) < 0.05) return;
-    t.gain = g;
-    if (g <= 0){ t.q = t.q0; t.peak = t.peak0; t.rms = t.rms0; }
-    else {
-      const k = g*255/(QHI-QLO), lin = Math.pow(10, g/20);
-      t.q = new Uint8Array(t.q0.length); for (let i = 0; i < t.q0.length; i++) t.q[i] = Math.min(255, Math.round(t.q0[i] + k));
-      t.peak = t.peak0.map(v => Math.min(1, v*lin)); t.rms = t.rms0.map(v => v*lin);
-    }
-    t.bands = null; t.img = null; t.base = null; t.sbase = null;
-  }
-  function levelMatch(al){
-    const ready = al.tracks.filter(t => t.status === 'ready'); if (!ready.length) return;
-    const lv = ready.map(songLevel), sorted = lv.slice().sort((a,b) => a-b), med = sorted[Math.floor(sorted.length/2)];
-    ready.forEach((t, i) => setGain(t, Math.min(LM_MAX, Math.max(0, (med - LM_GAP) - lv[i]))));
-  }
-  const gainLabel = t => '';   // the boost is applied but not labeled
-  function finishAlbum(al){
-    al.status = 'ready';
-    levelMatch(al);
-    const ready = al.tracks.filter(t => t.status === 'ready');
-    al.dur = ready.reduce((s,t) => s + t.dur, 0);
-    al.maxSong = Math.max(1, ...ready.map(t => t.dur));
-    S.maxAlbumDur = Math.max(1, ...S.albums.filter(a => a.status === 'ready').map(a => a.dur));
-    buildStrip(al);
-    updateCellText(al);
-    if (S.view === 'album' && S.album === al){
-      updateAlbumHeader(); sizeTiles();
-      setStatus($('albumStatus'), al.failed ? al.failed + (al.failed === 1 ? ' file couldn’t be read and is left blank.' : ' files couldn’t be read and are left blank.') : '', !!al.failed);
-    }
-    drawAll();
-  }
-
-  // ---------- Irisgram ----------
-  // Time runs clockwise from 12 o'clock. Frequency runs outward: low notes on the inner edge
-  // of the ring, high notes on the outer edge. The waveform circles inside the ring.
-  const TAU = Math.PI * 2;
-  const ARC = 0.985;   // a song spans 98.5% of the circle; the thin gap marks where it starts and ends
-  const angOf = f => -Math.PI/2 + f*TAU;
-  function irisGeom(size, pad){
-    const R = Math.max(10, size/2 - pad);
-    return { size, cx:size/2, cy:size/2, R1:R, R0:R*0.46, rb:R*0.27, A:R*0.15 };
-  }
-  function polarAt(e, canvas, G){
-    // Works while the canvas is scaled by a CSS transform (the song slid aside for its close-up)
-    const b = canvas.getBoundingClientRect(), k = b.width / G.size || 1;
-    const dx = (e.clientX - b.left)/k - G.cx, dy = (e.clientY - b.top)/k - G.cy;
-    let a = Math.atan2(dx, -dy); if (a < 0) a += TAU;
-    return { r: Math.hypot(dx, dy), f: a / TAU };
-  }
-  // Paint the spectrogram ring once per size; playheads and hovers are drawn on top each frame
-  function irisBase(G, dpr, arc, n, rows, qAt, lut){
-    const px = Math.round(G.size*dpr), cnv = document.createElement('canvas'); cnv.width = cnv.height = px;
-    const ctx = cnv.getContext('2d'), img = ctx.createImageData(px, px), d = img.data;
-    const cx = G.cx*dpr, cy = G.cy*dpr, R0 = G.R0*dpr, R1 = G.R1*dpr, span = R1 - R0;
-    for (let y = 0; y < px; y++){
-      const dy = y + 0.5 - cy;
-      for (let x = 0; x < px; x++){
-        const dx = x + 0.5 - cx, r = Math.sqrt(dx*dx + dy*dy);
-        if (r < R0 - 1 || r > R1 + 1) continue;
-        let a = Math.atan2(dx, -dy); if (a < 0) a += TAU;
-        const f = a / TAU; if (f >= arc) continue;
-        const col = Math.min(n-1, (f/arc*n) | 0), row = Math.max(0, Math.min(rows-1, ((r-R0)/span*rows) | 0));
-        const k = qAt(col, row)*3, p = (y*px + x)*4;
-        d[p] = lut[k]; d[p+1] = lut[k+1]; d[p+2] = lut[k+2];
-        d[p+3] = 255 * Math.max(0, Math.min(1, r - R0 + 0.5, R1 - r + 0.5, (arc - f)*TAU*r + 0.5, f*TAU*r + 0.5));
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-    return cnv;
-  }
-  // Envelope waveform wrapped around a circle inside the ring
-  function drawWave(g, G, arc, n, peak, rms, played, C){
-    const N = Math.max(48, Math.min(n, Math.round(TAU*G.rb*arc)));
-    const P = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
-    for (let i = 0; i < N; i++){
-      const i0 = Math.floor(i/N*n), i1 = Math.max(i0+1, Math.floor((i+1)/N*n));
-      let pk = 0, rs = 0;
-      for (let k = i0; k < i1; k++){ if (peak[k] > pk) pk = peak[k]; if (rms[k] > rs) rs = rms[k]; }
-      const f = (i + 0.5)/N, a = angOf(f*arc), ca = Math.cos(a), sa = Math.sin(a), on = played(f) ? 1 : 0;
-      const p = Math.min(1, pk)*G.A, r = Math.min(1, rs*1.5)*G.A;
-      P[on].moveTo(G.cx + ca*(G.rb-p), G.cy + sa*(G.rb-p)); P[on].lineTo(G.cx + ca*(G.rb+p), G.cy + sa*(G.rb+p));
-      P[2+on].moveTo(G.cx + ca*(G.rb-r), G.cy + sa*(G.rb-r)); P[2+on].lineTo(G.cx + ca*(G.rb+r), G.cy + sa*(G.rb+r));
-    }
-    g.lineWidth = Math.max(0.8, TAU*G.rb*arc/N*0.8);
-    g.globalAlpha = 0.35; g.strokeStyle = C.faint; g.stroke(P[0]); g.strokeStyle = C.ink; g.stroke(P[1]);
-    g.globalAlpha = 1; g.strokeStyle = C.wave; g.stroke(P[2]); g.strokeStyle = C.ink; g.stroke(P[3]);
-  }
-  // Raw (signed) waveform for the close-up
-  function drawSigned(g, G, arc, mins, maxs, played, C){
-    const N = mins.length, P = [new Path2D(), new Path2D()];
-    for (let i = 0; i < N; i++){
-      const f = (i + 0.5)/N, a = angOf(f*arc), ca = Math.cos(a), sa = Math.sin(a), on = played(f) ? 1 : 0;
-      const lo = G.rb + Math.max(-1, mins[i])*G.A, hi = G.rb + Math.min(1, maxs[i])*G.A + 0.3;
-      P[on].moveTo(G.cx + ca*lo, G.cy + sa*lo); P[on].lineTo(G.cx + ca*hi, G.cy + sa*hi);
-    }
-    g.lineWidth = Math.max(0.8, TAU*G.rb*arc/N*0.9);
-    g.strokeStyle = C.wave; g.stroke(P[0]); g.strokeStyle = C.ink; g.stroke(P[1]);
-  }
-  function radial(g, G, f, r0, r1, color, w){
-    const a = angOf(f), ca = Math.cos(a), sa = Math.sin(a);
-    g.strokeStyle = color; g.lineWidth = w; g.beginPath();
-    g.moveTo(G.cx + ca*r0, G.cy + sa*r0); g.lineTo(G.cx + ca*r1, G.cy + sa*r1); g.stroke();
-  }
-  // Playhead and hover: dark across the waveform, white across the spectrogram
-  function irisLine(g, G, f, C, w){
-    radial(g, G, f, G.rb - G.A - 2, G.rb + G.A + 2, C.ink, w);
-    radial(g, G, f, G.R0, G.R1, '#ffffff', w);
-  }
-  // The playhead. When the pointer is close enough to grab it, it glows, thickens and shows a
-  // small round handle at its outer end, so it is clear a click will take the playhead itself.
-  function playheadLine(g, G, f, C, w, hot){
-    if (hot){
-      g.save();
-      g.lineCap = 'round';
-      radial(g, G, f, G.rb - G.A - 3, G.R1 + 1, 'rgba(255,255,255,.28)', w*5);   // soft halo
-      g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 8;
-      irisLine(g, G, f, C, w*1.6);
-      const a = angOf(f), hr = Math.max(3.5, w*2.2), x = G.cx + Math.cos(a)*(G.R1 + hr + 2), y = G.cy + Math.sin(a)*(G.R1 + hr + 2);
-      g.beginPath(); g.arc(x, y, hr, 0, TAU); g.fillStyle = C.ink; g.fill();
-      g.shadowBlur = 0; g.lineWidth = 1.5; g.strokeStyle = C.bg; g.stroke();
-      g.restore();
-    } else irisLine(g, G, f, C, w);
-  }
-  function wedge(g, G, f0, f1, r0, r1, color){
-    g.strokeStyle = color; g.lineWidth = 1.5; g.beginPath();
-    g.arc(G.cx, G.cy, r1, angOf(f0), angOf(f1)); g.arc(G.cx, G.cy, r0, angOf(f1), angOf(f0), true);
-    g.closePath(); g.stroke();
-  }
-  // A thin scale ring just outside, spanning the longest item, with ticks
-  function scaleRing(g, G, arcFull, ticks, C){
-    g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath();
-    g.arc(G.cx, G.cy, G.R1 + 4, angOf(0), angOf(arcFull)); g.stroke();
-    ticks.forEach(f => radial(g, G, f, G.R1 + 1.5, G.R1 + 7, C.faint, 1));
-  }
-  function emptyIris(g, G, msg, C){
-    g.strokeStyle = C.line; g.lineWidth = 1;
-    g.beginPath(); g.arc(G.cx, G.cy, G.R1, 0, TAU); g.stroke();
-    g.beginPath(); g.arc(G.cx, G.cy, G.R0, 0, TAU); g.stroke();
-    if (msg){ g.fillStyle = C.faint; g.font = '11px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(msg, G.cx, G.cy); }
-  }
-  const tip = $('tip');
-  function showTip(e, text, sub){
-    tip.textContent = text;
-    if (sub){ const s2 = document.createElement('span'); s2.className = 'tip-sub'; s2.textContent = sub; tip.appendChild(s2); }
-    tip.hidden = false;
-    const w = tip.offsetWidth, x = e.clientX + 14 + w > window.innerWidth ? e.clientX - 14 - w : e.clientX + 14;
-    tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px';
-  }
-  function hideTip(){ tip.hidden = true; }
-
-  // ---------- Transitions ----------
-  // One overlay canvas over the whole window carries every moving picture between views.
-  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ease = p => p < 0.5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3)/2;
-  const lerp = (a, b, e) => a + (b - a)*e;
-  let flyToken = 0, flyDone = null;
-  function animate(dur, frame, done){
-    cancelFly();
-    const tok = ++flyToken, t0 = performance.now(), dpr = window.devicePixelRatio || 1;
-    fly.width = Math.round(window.innerWidth*dpr); fly.height = Math.round(window.innerHeight*dpr); fly.hidden = false;
-    const g = fly.getContext('2d');
-    flyDone = () => { flyDone = null; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0, fly.width, fly.height); fly.hidden = true; if (done) done(); };
-    const step = now => {
-      if (tok !== flyToken) return;
-      const p = reducedMotion() ? 1 : Math.min(1, (now - t0)/dur);
-      g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      frame(g, p);
-      if (p < 1) requestAnimationFrame(step); else flyDone();
-    };
-    requestAnimationFrame(step);
-  }
-  // Hand-over at the end of a flight without a flash: the real drawing first comes in fully
-  // underneath the moving picture, and only then does the moving picture go
-  const clamp01 = v => Math.max(0, Math.min(1, v));
-  const MOVE_END = 0.8;
-  const move = p => ease(Math.min(1, p/MOVE_END));      // all movement is finished by 80% of the flight…
-  const handoff = p => [clamp01((p - MOVE_END)/0.08), 1 - clamp01((p - 0.9)/0.1)];   // …then the hand-over, in place
-  const stagger = (p, i, n) => clamp01((p - i*0.15/Math.max(1, n))/(MOVE_END - 0.15));   // staggered, still done by 80%
-  // Clip to an irisgram's ring (spectrogram and waveform), so tick marks and labels never fly
-  function ringClip(g, G, x, y, R){
-    const k = R / G.R1; g.beginPath();
-    g.arc(x, y, (G.R1 + 0.5)*k, 0, TAU); g.arc(x, y, Math.max(0, G.rb - G.A - 2)*k, TAU, 0, true); g.clip();
-  }
-  // Move one irisgram to another, ring onto ring: the destination's own sharp pixels carry the
-  // flight, and the source's pixels lie over them at the start and dissolve away early, so the
-  // picture never stretches a small image up or swaps images at the end
-  function morph(g, from, to, x, y, R, p, alpha){
-    const fromA = 1 - clamp01((p - 0.04)/0.3);
-    layerBox(g, alpha, x, y, R*1.02, lg => {
-      // the whole disc is solid page colour underneath, so whatever lies behind never shows
-      // through the gaps between the waveform rings or the empty centre
-      lg.fillStyle = colors().bg; lg.beginPath(); lg.arc(x, y, R + 0.5, 0, TAU); lg.fill();
-      lg.save(); ringClip(lg, to.G, x, y, R); drawSnap(lg, to.img, to.G, x, y, R, 1); lg.restore();
-      if (fromA > 0){ lg.save(); ringClip(lg, from.G, x, y, R); drawSnap(lg, from.img, from.G, x, y, R, fromA); lg.restore(); }
-    }, 0);
-  }
-  function cancelFly(){ flyToken++; if (flyDone) flyDone(); }
-  const copyCanvas = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); return o; };
-  // Where an irisgram's ring sits on screen: centre and outer radius, whatever the canvas padding or scale
-  const ringOf = (rect, G) => { const k = rect.width / G.size; return { x: rect.left + G.cx*k, y: rect.top + G.cy*k, R: G.R1*k }; };
-  // Draw a snapshot so that its ring lands at (x, y) with outer radius R
-  function drawSnap(g, img, G, x, y, R, alpha){
-    if (alpha <= 0) return;
-    const k = R / G.R1; g.globalAlpha = alpha;
-    g.drawImage(img, x - G.cx*k, y - G.cy*k, G.size*k, G.size*k); g.globalAlpha = 1;
-  }
-  // Draw the angular range [i0, i1] of an irisgram image (fractions of the circle) remapped onto
-  // [c0, c1], with its ring centred at (x, y) and outer radius R. Narrow slices are each rotated
-  // into place, so a long arc can fold into a short one (or a slice can open into a full circle).
-  // Draw into a small offscreen square around (x, y) and composite it once at `alpha`, so
-  // overlapping slices fade together as one picture instead of showing seams
-  const LAYERS = [];
-  function layerBox(g, alpha, x, y, R, draw, idx){
-    if (alpha <= 0) return;
-    if (alpha >= 1){ draw(g); return; }
-    const dpr = window.devicePixelRatio || 1, half = Math.ceil(R + 6), px = Math.ceil(2*half*dpr);
-    const L = LAYERS[idx] || (LAYERS[idx] = document.createElement('canvas'));
-    if (L.width < px || L.height < px){ L.width = L.height = px; }
-    const lg = L.getContext('2d');
-    lg.setTransform(1,0,0,1,0,0); lg.clearRect(0, 0, px, px);
-    lg.setTransform(dpr, 0, 0, dpr, -(x - half)*dpr, -(y - half)*dpr);
-    draw(lg);
-    g.save(); g.globalAlpha = alpha;
-    g.drawImage(L, 0, 0, px, px, x - half, y - half, px/dpr, px/dpr);
-    g.restore();
-  }
-  function drawFan(g, img, G, x, y, R, i0, i1, c0, c1, n, alpha){
-    if (alpha <= 0) return;
-    if (alpha < 1){ layerBox(g, alpha, x, y, R*(G.R1 + 1)/G.R1, lg => drawFan(lg, img, G, x, y, R, i0, i1, c0, c1, n, 1), 1); return; }
-    const k = R / G.R1, r0 = Math.max(0, G.rb - G.A - 2), r1 = G.R1 + 0.5;
-    const wc = Math.abs(c1 - c0)*TAU/n, ws = Math.abs(i1 - i0)*TAU/n;
-    // Each slice shows exactly its own part of the image, stretched (or squeezed) sideways to the
-    // width it now covers, so neighbouring slices join seamlessly with no repeated content
-    const st = ws > 1e-6 ? wc/ws : 1, w = wc*1.06 + 0.002;
-    // one solid page-coloured backing under the whole fan (not one per slice, which leaves hairlines),
-    // so nothing behind shows through the gaps between the waveform rings
-    g.save(); g.translate(x, y); g.scale(k, k);
-    g.fillStyle = colors().bg; g.beginPath();
-    const span = Math.abs(c1 - c0)*TAU + w;
-    if (span >= TAU) g.arc(0, 0, r1, 0, TAU);
-    else { g.moveTo(0, 0); g.arc(0, 0, r1, angOf(Math.min(c0, c1)) - w/2, angOf(Math.max(c0, c1)) + w/2); g.closePath(); }
-    g.fill(); g.restore();
-    for (let i = 0; i < n; i++){
-      const u = (i + 0.5)/n, aImg = angOf(lerp(i0, i1, u)), a = angOf(lerp(c0, c1, u));
-      g.save(); g.translate(x, y); g.scale(k, k);
-      g.beginPath(); g.arc(0, 0, r1, a - w/2, a + w/2); g.arc(0, 0, r0, a + w/2, a - w/2, true); g.closePath(); g.clip();
-      g.rotate(a); g.scale(1, st); g.rotate(-aImg);
-      g.drawImage(img, -G.cx, -G.cy, G.size, G.size);
-      g.restore();
-    }
-  }
-  // Canvas text wrapped onto at most `lines` lines, the last one ending in an ellipsis if it overflows
-  function wrapText(g, text, x, y, w, lh, lines){
-    const words = text.split(/\s+/).filter(Boolean), out = [];
-    let line = '', i = 0;
-    for (; i < words.length; i++){
-      const test = line ? line + ' ' + words[i] : words[i];
-      if (!line || g.measureText(test).width <= w){ line = test; continue; }
-      out.push(line); line = words[i];
-      if (out.length === lines - 1){ line = words.slice(i).join(' '); break; }
-    }
-    out.push(line);
-    let last = out[out.length - 1];
-    if (g.measureText(last).width > w){
-      while (last.length && g.measureText(last + '…').width > w) last = last.slice(0, -1);
-      out[out.length - 1] = last.trimEnd() + '…';
-    }
-    out.forEach((l, k) => g.fillText(l, x, y + k*lh));
-  }
-  const inView = r => r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
-  function enter(el){ el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
-
-  // Album → song: the other songs fade away while the chosen one slides to the centre
-  function openSongAnimated(t){
-    if (S.view !== 'album' || !t.L || reducedMotion()){ openSong(t); return; }
-    const items = S.album.tracks.filter(x => x.L && x.cv && x.li).map(x => {
-      return { x, rect: x.cv.getBoundingClientRect(), G: x.L.G, img: copyCanvas(x.cv), no: String(x.no), name: x.title,
-               head: x.li.querySelector('h3').getBoundingClientRect(), centre: $('grid').classList.contains('fit') };
-    }).filter(o => inView(o.rect) || o.x === t);
-    const sel = items.find(o => o.x === t);
-    openSong(t);
-    enter($('vSong'));
-    cv.style.opacity = 0;
-    const C = colors();
-    const to = { img: cv, G: S.layout.G };   // the live song view drawing (kept up to date while it plays)
-    animate(850, (g, p) => {
-      const e = move(p), fade = 1 - Math.min(1, p/0.5);
-      items.forEach(o => {
-        if (o !== sel){ const r = ringOf(o.rect, o.G); drawSnap(g, o.img, o.G, r.x, r.y, r.R*(1 - 0.06*(1 - fade)), fade); }
-        if (fade > 0){   // song labels fade with their circles
-          g.globalAlpha = fade; g.textBaseline = 'top'; g.font = '500 14.4px ' + FONT;
-          g.fillStyle = C.ink; g.textAlign = o.centre ? 'center' : 'left';
-          wrapText(g, o.no + '   ' + o.name, o.centre ? o.head.left + o.head.width/2 : o.head.left, o.head.top + 1, Math.max(10, o.head.width), 18, 8);
-          g.textAlign = 'left';
-          g.globalAlpha = 1;
-        }
-      });
-      const a = ringOf(sel.rect, sel.G), b = ringOf(cv.getBoundingClientRect(), S.layout.G);
-      const [cf, ov] = handoff(p);   // hand over to the live drawing at the end
-      cv.style.opacity = cf;
-      to.G = S.layout.G;
-      morph(g, sel, to, lerp(a.x, b.x, e), lerp(a.y, b.y, e), lerp(a.R, b.R, e), p, ov);
-    }, () => { cv.style.opacity = ''; });
-  }
-  // Song → album: the song slides back into its place in the grid while the others fade back in
-  function flyBackToTile(t, from){
-    if (!t.cv || !t.L || reducedMotion()) return;
-    enter($('vAlbum'));
-    t.cv.style.opacity = 0;
-    animate(850, (g, p) => {
-      if (!t.L) return;
-      const e = move(p), a = ringOf(from.rect, from.G), b = ringOf(t.cv.getBoundingClientRect(), t.L.G);
-      const [cf, ov] = handoff(p);
-      t.cv.style.opacity = cf;
-      morph(g, from, { img: t.cv, G: t.L.G }, lerp(a.x, b.x, e), lerp(a.y, b.y, e), lerp(a.R, b.R, e), p, ov);
-    }, () => { t.cv.style.opacity = ''; });
-  }
-
-  // Three-band waveform: lows (kicks, bass), mids (vocals, instruments), highs (hi-hats, cymbals).
-  // Each band has its own fixed scale, the same for every song and album, because highs naturally
-  // carry far less energy than lows and would vanish on a single shared scale.
-  const BANDS = [
-    { name:'Low',  hint:'kicks, bass',          f0:30,   f1:250,   lo:10,  hi:50, pos:0.27 },
-    { name:'Mid',  hint:'vocals, instruments',  f0:250,  f1:4000,  lo:4,   hi:40, pos:0.50 },
-    { name:'High', hint:'hi-hats, cymbals',     f0:4000, f1:12000, lo:-10, hi:24, pos:0.73 }
-  ];
-  const QPOW = new Float64Array(256);
-  for (let q = 0; q < 256; q++) QPOW[q] = Math.pow(10, (QLO + q/255*(QHI-QLO))/10);
-  function bandLevels(q, cols, rows, fmax){
-    const lr = Math.log(fmax/FMIN), rowOf = f => Math.max(0, Math.min(rows, Math.round(rows*Math.log(f/FMIN)/lr)));
-    return BANDS.map(b => {
-      const r0 = rowOf(b.f0), r1 = Math.max(r0 + 1, rowOf(Math.min(b.f1, fmax))), out = new Float32Array(cols);
-      for (let c = 0; c < cols; c++){
-        let sum = 0; for (let r = r0; r < r1; r++) sum += QPOW[q[c*rows + r]];
-        const db = 10*Math.log10(sum/(r1 - r0));
-        out[c] = Math.max(0, Math.min(1, (db - b.lo)/(b.hi - b.lo)));
-      }
-      return out;
-    });
-  }
-  const trackBands = t => t.bands || (t.bands = bandLevels(t.q, COLS, ROWS, t.fmax));
-  // Band colors come from the album's own palette, so they match its irisgram
-  function bandColors(al){
-    if (!al.bc || al.bcStops !== al.stops){ al.bc = BANDS.map(b => 'rgb(' + cmapWith(al.stops, b.pos).map(Math.round).join(',') + ')'); al.bcStops = al.stops; }
-    return al.bc;
-  }
-  function bandLegendHtml(al){
-    const c = bandColors(al);
-    return 'Waveform rings, inside out: ' + BANDS.map((b, i) => '<span class="sw" style="background:' + c[i] + '"></span>' + b.name + ' <span class="lg-hint">(' + b.hint + ')</span>').join(' ');
-  }
-  // Three concentric lanes inside the ring: lows innermost, highs outermost, each mirrored around its own center line
-  function drawBands(g, G, arc, n, bands, played, cols){
-    const N = Math.max(48, Math.min(n, Math.round(TAU*G.rb*arc)));
-    const lane = 2*G.A/3, inner = G.rb - G.A;
-    const P = bands.map(() => [new Path2D(), new Path2D()]);
-    for (let i = 0; i < N; i++){
-      const i0 = Math.floor(i/N*n), i1 = Math.max(i0 + 1, Math.floor((i+1)/N*n));
-      const f = (i + 0.5)/N, a = angOf(f*arc), ca = Math.cos(a), sa = Math.sin(a), on = played(f) ? 1 : 0;
-      for (let k = 0; k < bands.length; k++){
-        let v = 0; for (let j = i0; j < i1; j++) if (bands[k][j] > v) v = bands[k][j];
-        const c = inner + (k + 0.5)*lane, h = Math.max(0.35, v*lane*0.47);
-        P[k][on].moveTo(G.cx + ca*(c - h), G.cy + sa*(c - h)); P[k][on].lineTo(G.cx + ca*(c + h), G.cy + sa*(c + h));
-      }
-    }
-    g.lineWidth = Math.max(0.8, TAU*G.rb*arc/N*0.85);
-    for (let k = 0; k < P.length; k++){
-      g.strokeStyle = cols[k];
-      g.globalAlpha = 1; g.stroke(P[k][0]);
-      g.globalAlpha = 0.3; g.stroke(P[k][1]);   // already played: faded
-    }
-    g.globalAlpha = 1;
-  }
-
-  // Album timeline (songs end to end), pooled to a size that suits the small overview circles
-  function buildStrip(al){
-    const W = 480, R = 64, ready = al.tracks.filter(t => t.status === 'ready');
-    al.base = null;
-    if (!ready.length || !al.dur){ al.oq = null; return; }
-    al.bounds = []; let acc = 0; ready.forEach(t => { al.bounds.push({ t, start:acc, end:acc + t.dur }); acc += t.dur; });
-    al.oq = new Uint8Array(W*R); al.opeak = new Float32Array(W); al.orms = new Float32Array(W);
-    al.obands = BANDS.map(() => new Float32Array(W));
-    const step = ROWS / R; let bi = 0;
-    for (let x = 0; x < W; x++){
-      const time = (x + 0.5) / W * al.dur;
-      while (bi < al.bounds.length - 1 && time > al.bounds[bi].end) bi++;
-      const b = al.bounds[bi], t = b.t;
-      const c0 = Math.max(0, Math.floor((x/W*al.dur - b.start)/t.dur*COLS));
-      const c1 = Math.min(COLS, Math.max(c0 + 1, Math.ceil(((x+1)/W*al.dur - b.start)/t.dur*COLS)));
-      let pk = 0, rs = 0;
-      for (let c = c0; c < c1; c++){ if (t.peak[c] > pk) pk = t.peak[c]; if (t.rms[c] > rs) rs = t.rms[c]; }
-      al.opeak[x] = pk; al.orms[x] = rs;
-      const tb = trackBands(t);
-      for (let k = 0; k < BANDS.length; k++){ let v = 0; for (let c = c0; c < c1; c++) if (tb[k][c] > v) v = tb[k][c]; al.obands[k][x] = v; }
-      for (let r = 0; r < R; r++){
-        let m = 0; const r0 = Math.floor(r*step), r1 = Math.floor((r+1)*step);
-        for (let c = c0; c < c1; c++) for (let k = r0; k < r1; k++){ const v = t.q[c*ROWS + k]; if (v > m) m = v; }
-        al.oq[x*R + r] = m;
-      }
-    }
-    al.oW = W; al.oR = R;
-  }
-
-  // ---------- Views ----------
-  function showView(v){
-    S.view = v;
-    $('vLoading').hidden = v !== 'loading'; $('vPick').hidden = v !== 'pick';
-    $('vOverview').hidden = v !== 'overview'; $('vAlbum').hidden = v !== 'album'; $('vSong').hidden = v !== 'song';
-    document.querySelector('main').classList.toggle('fill', v === 'overview');
-    document.querySelector('main').classList.toggle('compact', v === 'album' || v === 'song');
-    document.body.classList.toggle('fill', v === 'overview');
-    $('footer').hidden = true;   // its links live in the home page header
-    document.body.classList.toggle('lock', v === 'album' || v === 'song');
-    updateBar();
-  }
-  function tapper(onSingle, onDouble){
-    let last = { t:0, x:0, y:0 };
-    return e => {
-      const now = performance.now();
-      if (now - last.t < 380 && Math.abs(e.clientX - last.x) < 24 && Math.abs(e.clientY - last.y) < 24){ last.t = 0; onDouble(e); return; }
-      last = { t:now, x:e.clientX, y:e.clientY };
-      onSingle(e);
-    };
-  }
-
-  // ---------- Overview ----------
-  function buildMatrix(){
-    const m = $('matrix'); m.innerHTML = '';
-    m.style.setProperty('--rows', S.artists.length);
-    S.artists.forEach(ar => {
-      const row = document.createElement('section'); row.className = 'artist-row'; ar.row = row;
-      const h = document.createElement('h2');
-      const nb = document.createElement('button'); nb.className = 'artist-name'; nb.textContent = ar.name;
-      nb.addEventListener('click', () => focusArtist(S.focus === ar ? null : ar));
-      ar.nameBtn = nb; h.appendChild(nb);
-      const cnt = document.createElement('span'); cnt.className = 'count'; cnt.textContent = ar.albums.length + (ar.albums.length === 1 ? ' album' : ' albums');
-      h.appendChild(cnt); row.appendChild(h);
-      ar.albums.forEach(al => {
-        const cell = document.createElement('div'); cell.className = 'cell';
-        cell.innerHTML = '<div class="strip" tabindex="0" role="button"><canvas></canvas></div><div class="cell-head"><img alt="" hidden><div class="t"><button class="open"></button><span class="sub"></span></div><button class="btn small load">Load</button></div>';
-        al.cell = cell; al.thumb = cell.querySelector('img'); al.sub = cell.querySelector('.sub');
-        zoomable(al.thumb, () => al.name + ' cover');
-        al.loadBtn = cell.querySelector('.load'); al.stripBox = cell.querySelector('.strip'); al.cv = cell.querySelector('canvas');
-        const open = cell.querySelector('.open'); open.textContent = al.name; open.title = al.name;
-        open.addEventListener('click', () => openAlbum(al));
-        al.loadBtn.addEventListener('click', () => queueAlbum(al));
-        al.stripBox.setAttribute('aria-label', al.name + ' by ' + ar.name + '. Press Enter to open, Space to play.');
-        al.cv.addEventListener('pointerdown', tapper(e => {
-          const hit = stripHit(al, e); if (!hit) return;
-          if (nearPlayhead(hit.f, hit.r, phAlbum(al))) playheadClick(); else playTrack(hit.t, hit.at);
-        }, () => { hideTip(); openAlbum(al); }));
-        al.cv.addEventListener('pointermove', e => {
-          if (e.pointerType === 'touch') return;
-          al.hover = stripHit(al, e);
-          const ph = phAlbum(al);
-          al.phRaw = al.hover ? { f: al.hover.f, r: al.hover.r } : null;
-          al.phHot = !!(al.hover && nearPlayhead(al.hover.f, al.hover.r, ph)); al.cv.style.cursor = al.phHot ? 'pointer' : '';
-          if (al.phHot){ al.hover.f = ph; phTip(e, S.play.no + '. ' + S.play.title + ' · double-click to open the album'); }
-          else if (al.hover) showTip(e, al.hover.t.no + '. ' + al.hover.t.title + ', ' + fmt(al.hover.at)); else hideTip();
-          drawCell(al);
-        });
-        al.cv.addEventListener('pointerleave', () => { al.hover = null; al.phRaw = null; al.phHot = false; al.cv.style.cursor = ''; hideTip(); drawCell(al); });
-        al.stripBox.addEventListener('keydown', e => {
-          if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); openAlbum(al); }
-          else if (e.key === ' '){ e.preventDefault(); e.stopPropagation();
-            if (S.play && S.play.album === al) toggle(); else { const t = al.tracks.find(t => t.status === 'ready'); if (t) playTrack(t, 0); else queueAlbum(al); } }
-        });
-        updateCellText(al);
-        row.appendChild(cell);
-      });
-      m.appendChild(row);
-    });
-    buildArtistsNav();
-    applyFocus();
-  }
-
-  // ---------- One artist ----------
-  // The overview narrowed to one artist's row, so their albums are drawn larger side by side.
-  const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
-  function buildArtistsNav(){
-    const nav = $('artistsNav'); nav.innerHTML = '';
-    const mk = (label, ar) => {
-      const b = document.createElement('button'); b.textContent = label; b.dataset.k = ar ? ar.key : '';
-      b.addEventListener('click', () => focusArtist(ar));
-      nav.appendChild(b);
-    };
-    mk('All artists', null);
-    const sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = '|'; sep.setAttribute('aria-hidden', 'true'); nav.appendChild(sep);
-    S.artists.forEach(ar => mk(ar.name, ar));
-  }
-  function applyFocus(){
-    const f = S.focus;
-    $('matrix').classList.toggle('focus', !!f);
-    $('matrix').style.setProperty('--rows', f ? 1 : S.artists.length);
-    S.artists.forEach(ar => {
-      if (ar.row) ar.row.classList.toggle('on', ar === f);
-      if (ar.nameBtn) ar.nameBtn.title = ar === f ? 'Show every artist' : 'Show only ' + ar.name;
-    });
-    $('artistsNav').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === (f ? f.key : ''))));
-    $('loadAll').textContent = f ? 'Load these albums' : 'Load every album';
-    sizeCells();
-  }
-  function focusArtist(ar, fromHash){
-    // Albums shown both before and after the change glide between their small and large places
-    const prev = S.focus, next = ar || null;
-    const movers = S.view === 'overview' && !flyDone && !reducedMotion() && prev !== next && !(prev && next)
-      ? (prev || next).albums.filter(al => al.L && al.cv).map(al => ({ al, rect: al.cv.getBoundingClientRect(), G: al.L.G, img: copyCanvas(al.cv) }))
-      : null;
-    S.focus = ar || null;
-    if (!fromHash){
-      const h = ar ? '#' + slug(ar.name) : ' ';
-      try { history.replaceState(null, '', h === ' ' ? location.pathname + location.search : h); } catch(e){}
-    }
-    if (S.view !== 'overview'){ resetMicro(); showView('overview'); }
-    applyFocus();
-    window.scrollTo(0, 0);
-    if (movers && movers.length) glideAlbums(movers, prev);
-    if (ar) ar.albums.forEach(queueAlbum);   // their albums start loading right away
-  }
-  // One artist ↔ all artists: the shown artist's albums glide to their new place and size;
-  // when returning to everyone, the other artists' rows fade in around them
-  function glideAlbums(movers, prev){
-    if (prev) S.artists.forEach(a => { if (a !== prev && a.row) enter(a.row); });
-    movers.forEach(m => { m.al.cv.style.opacity = 0; enter(m.al.cell.querySelector('.cell-head')); });
-    animate(850, (g, p) => {
-      const e = move(p), [cf, ov] = handoff(p);
-      movers.forEach(m => {
-        const al = m.al; if (!al.L) return;
-        al.cv.style.opacity = cf;
-        const a = ringOf(m.rect, m.G), b = ringOf(al.cv.getBoundingClientRect(), al.L.G);   // read live: layout may still settle
-        morph(g, m, { img: al.cv, G: al.L.G }, lerp(a.x, b.x, e), lerp(a.y, b.y, e), lerp(a.R, b.R, e), p, ov);
-      });
-    }, () => movers.forEach(m => { m.al.cv.style.opacity = ''; }));
-  }
-  function artistFromHash(){
-    const h = decodeURIComponent(location.hash.slice(1)); if (!h) return null;
-    return S.artists.find(a => slug(a.name) === slug(h)) || null;
-  }
-  function updateCellText(al){
-    if (!al.sub) return;
-    al.sub.textContent = al.tracks.length + (al.tracks.length === 1 ? ' song' : ' songs') + (al.status === 'ready' ? ', ' + fmt(al.dur) : '');
-    al.loadBtn.hidden = al.status === 'ready';
-    al.loadBtn.disabled = al.status === 'loading' || al.status === 'queued';
-    al.loadBtn.textContent = al.status === 'loading' ? 'Loading…' : al.status === 'queued' ? 'Waiting…' : 'Load';
-  }
-  function sizeCells(){
-    const dpr = window.devicePixelRatio || 1;
-    S.albums.forEach(al => {
-      if (!al.stripBox) return;
-      const size = Math.min(al.stripBox.clientWidth, al.stripBox.clientHeight); if (!size) return;
-      al.cv.width = al.cv.height = Math.round(size*dpr); al.cv.style.width = al.cv.style.height = size + 'px';
-      al.L = { size, dpr, G: irisGeom(size, 8) };
-      drawCell(al);
-    });
-  }
-  const albumArc = al => 1;   // every album fills the whole circle
-  // ---------- Enlarged waveforms ----------
-  // The three waveform rings inside a song (or its close-up) can be opened large. Hovering them
-  // shows a soft shadow ring; a click grows them out of their place into the middle of the screen,
-  // where they keep moving with the song, the lanes are labelled, and pointing at one reads its band.
-  const inWaveZone = (G, r) => r >= G.rb - G.A - 6 && r <= G.rb + G.A + 4;
-  function waveHalo(g, G){
-    g.save();
-    g.beginPath(); g.arc(G.cx, G.cy, G.rb + G.A + 4, 0, TAU); g.fillStyle = 'rgba(0,0,0,.035)'; g.fill();
-    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 12; g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.5; g.stroke();
-    g.restore();
-  }
-  const waveBox = $('waveBox'), wbcv = $('wbcv');
-  let waveAnim = null, waveClosing = false;
-  function waveData(){
-    const W = S.wave; if (!W) return null;
-    if (W.src === 'micro'){
-      const M = S.micro; if (!M || !M.view) return null;
-      return { t: M.t, n: WIN*MCPS, bands: M.wb, t0: M.view.t0, span: WIN, pf: M.view.pf };
-    }
-    const t = S.song; if (!t) return null;
-    return { t, n: COLS, bands: trackBands(t), t0: 0, span: t.dur, pf: S.play === t ? curTime()/t.dur : -1 };
-  }
-  const waveGeom = size => { const R = size/2 - 30; return { size, cx: size/2, cy: size/2, R1: R, R0: R, rb: R*0.6, A: R*0.38 }; };
-  function drawWaveBig(){
-    if (!waveBox.open || !S.wave) return;
-    const D = waveData(); if (!D) return;
-    const G = S.wave.G, C = colors(), g = wbcv.getContext('2d'), dpr = S.wave.dpr;
-    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0, 0, G.size, G.size);
-    const cols = bandColors(D.t.album), lane = 2*G.A/3, inner = G.rb - G.A;
-    // faint lane boundaries
-    g.strokeStyle = C.line; g.lineWidth = 1;
-    for (let k = 0; k <= 3; k++){ g.beginPath(); g.arc(G.cx, G.cy, inner + k*lane, angOf(0), angOf(ARC)); g.stroke(); }
-    drawBands(g, G, ARC, D.n, D.bands, f => f <= D.pf, cols);
-    // the lane under the pointer
-    if (S.wave.lane != null){
-      g.save(); g.fillStyle = 'rgba(0,0,0,.05)'; g.beginPath();
-      g.arc(G.cx, G.cy, inner + (S.wave.lane + 1)*lane, angOf(0), angOf(ARC)); g.arc(G.cx, G.cy, inner + S.wave.lane*lane, angOf(ARC), angOf(0), true);
-      g.closePath(); g.fill(); g.restore();
-    }
-    // time around the outside
-    g.font = '10px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const step = D.span > 240 ? 60 : D.span > 90 ? 30 : D.span > 30 ? 10 : 2;
-    for (let s0 = Math.ceil(D.t0/step)*step; s0 <= D.t0 + D.span; s0 += step){
-      const f = ARC*(s0 - D.t0)/D.span; if (f < 0.004) continue;
-      radial(g, G, f, G.rb + G.A + 3, G.rb + G.A + 9, C.faint, 1);
-      const a = angOf(f), r = G.rb + G.A + 20; g.fillStyle = C.muted; g.fillText(fmt(s0), G.cx + Math.cos(a)*r, G.cy + Math.sin(a)*r);
-    }
-    // lane names in the gap at 12 o'clock
-    g.font = '500 11px ' + FONT; g.textAlign = 'right'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = C.bg;
-    BANDS.forEach((b, k) => { const y = G.cy - (inner + (k + 0.5)*lane); g.strokeText(b.name, G.cx - 4, y); g.fillStyle = C.muted; g.fillText(b.name, G.cx - 4, y); });
-    // hover line and playhead
-    if (S.wave.hf != null) radial(g, G, S.wave.hf, inner - 2, G.rb + G.A + 2, C.faint, 1);
-    if (D.pf >= 0 && D.pf <= 1) radial(g, G, D.pf*ARC, inner - 3, G.rb + G.A + 3, C.ink, 2);
-  }
-  // the screen circle a waveform disc occupies, on a source canvas
-  function discOf(canvas, G){ const b = canvas.getBoundingClientRect(), k = b.width / G.size; return { x: b.left + G.cx*k, y: b.top + G.cy*k, r: (G.rb + G.A + 2)*k }; }
-  function waveTransform(src){
-    const b = wbcv.getBoundingClientRect(), G = S.wave.G, s2 = src.r / (G.rb + G.A + 2);
-    return 'translate(' + (src.x - b.left - s2*G.cx) + 'px,' + (src.y - b.top - s2*G.cy) + 'px) scale(' + s2 + ')';
-  }
-  function openWave(src){
-    if (waveBox.open) return;
-    const from = src === 'micro' ? { canvas: mcv, G: S.mlayout && S.mlayout.G } : { canvas: cv, G: S.layout && S.layout.G };
-    if (!from.G) return;
-    hideTip();
-    const size = Math.round(Math.min(innerWidth*0.8, innerHeight*0.72)), dpr = window.devicePixelRatio || 1;
-    S.wave = { src, from, G: waveGeom(size), dpr, lane: null, hf: null };
-    wbcv.width = wbcv.height = Math.round(size*dpr); wbcv.style.width = wbcv.style.height = size + 'px';
-    const t = src === 'micro' ? S.micro.t : S.song;
-    $('wbTitle').textContent = 'Waveforms · ' + t.title + (src === 'micro' ? ' · the 20-second close-up' : '');
-    const c = bandColors(t.album);
-    $('wbKey').innerHTML = BANDS.map((b, i) => '<span class="sw" style="background:' + c[i] + '"></span>' + b.name + ' ' + fmtRange(b.f0, b.f1) + ' (' + b.hint + ')').join('');
-    waveClosing = false;
-    waveBox.showModal();
-    drawWaveBig();
-    if (!reducedMotion() && wbcv.animate){
-      if (waveAnim) waveAnim.cancel();
-      waveAnim = wbcv.animate([{ transform: waveTransform(discOf(from.canvas, from.G)) }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.7,.2,1)' });
-      waveBox.querySelector('.wb-cap').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease' });
-    }
-  }
-  function closeWave(){
-    if (!waveBox.open || waveClosing) return;
-    const W = S.wave, done = () => { waveBox.close(); S.wave = null; waveClosing = false; waveBox.getAnimations({ subtree: true }).forEach(a => a.cancel()); };
-    const ok = W && W.from.canvas.isConnected && (W.src !== 'micro' || S.microOpen) && W.from.canvas.getBoundingClientRect().width;
-    if (!ok || reducedMotion() || !wbcv.animate){ done(); return; }
-    waveClosing = true;
-    if (waveAnim) waveAnim.cancel();
-    waveAnim = wbcv.animate([{ transform: 'none' }, { transform: waveTransform(discOf(W.from.canvas, W.from.G)) }], { duration: 300, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
-    waveBox.querySelector('.wb-cap').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-    try { waveBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, pseudoElement: '::backdrop', fill: 'forwards' }); } catch (e){}
-    waveAnim.onfinish = done;
-  }
-  waveBox.addEventListener('click', e => { if (e.target !== wbcv) closeWave(); });
-  waveBox.addEventListener('cancel', e => { e.preventDefault(); closeWave(); });
-  function waveAt(e){
-    const W = S.wave, D = waveData(); if (!W || !D) return null;
-    const p = polarAt(e, wbcv, W.G), lane = 2*W.G.A/3, inner = W.G.rb - W.G.A;
-    if (p.f > ARC || p.r < inner - 4 || p.r > W.G.rb + W.G.A + 4) return null;
-    const k = Math.max(0, Math.min(2, Math.floor((p.r - inner)/lane)));
-    return { f: p.f, lane: k, at: D.t0 + p.f/ARC*D.span, D };
-  }
-  wbcv.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch' || waveClosing) return;
-    const h = waveAt(e); S.wave.lane = h ? h.lane : null; S.wave.hf = h ? h.f : null;
-    if (h && h.at >= 0 && h.at <= h.D.t.dur){ const b = BANDS[h.lane]; showTip(e, fmt(h.at) + (S.wave.src === 'micro' ? '.' + (Math.floor(h.at*10) % 10) : '') + '  ·  ' + b.name + ' band', fmtRange(b.f0, b.f1) + ' · ' + b.hint); } else hideTip();
-    drawWaveBig();
-  });
-  wbcv.addEventListener('pointerleave', () => { if (S.wave){ S.wave.lane = null; S.wave.hf = null; } hideTip(); drawWaveBig(); });
-  wbcv.addEventListener('click', e => { const h = waveAt(e); if (h && h.at >= 0 && h.at <= h.D.t.dur) playTrack(h.D.t, h.at); });
-
-  // ---------- Grabbing the playhead ----------
-  // A click within a few pixels of the playhead counts as a click on the playhead itself: playback
-  // carries on from where it is (or resumes, if paused) instead of jumping, so a double-click there
-  // opens the album, song or close-up at exactly the current moment.
-  const PH_TOL = 9;   // pixels either side of the line
-  function nearPlayhead(f, r, pf){
-    if (pf == null || f == null) return false;
-    let d = Math.abs(f - pf); d = Math.min(d, 1 - d);
-    return d*TAU*Math.max(r, 1) <= PH_TOL;
-  }
-  function playheadClick(){ if (S.play && !S.playing) playTrack(S.play, S.offset); }
-  const phTip = (e, sub) => showTip(e, 'Playhead · ' + fmt(curTime()), sub);
-  const phAlbum = al => { if (!S.play || S.play.album !== al || !al.bounds || !al.dur) return null; const b = al.bounds.find(b => b.t === S.play); return b ? (b.start + curTime())/al.dur*albumArc(al) : null; };
-  const phTile = t => S.play === t && t.dur ? curTime()/t.dur*songArc(t) : null;
-  const phSong = () => S.song && S.play === S.song && S.song.dur ? curTime()/S.song.dur*ARC : null;
-  const phMicro = () => S.micro && S.play === S.micro.t ? (curTime() - (S.micro.center - WIN/2))/WIN*ARC : null;
-
-  function stripHit(al, e){
-    if (al.status !== 'ready' || !al.bounds || !al.L) return null;
-    const G = al.L.G, p = polarAt(e, al.cv, G), arc = albumArc(al);
-    if (p.f > arc || p.r < G.rb - G.A - 4 || p.r > G.R1 + 6) return null;
-    const time = p.f / arc * al.dur, b = al.bounds.find(b => time <= b.end) || al.bounds[al.bounds.length-1];
-    return { t:b.t, at: time - b.start, f: p.f, r: p.r };
-  }
-  function drawCell(al){
-    if (!al || !al.L || S.view !== 'overview') return;
-    updateCellText(al);
-    const g = al.cv.getContext('2d'), C = colors(), G = al.L.G;
-    g.setTransform(al.L.dpr,0,0,al.L.dpr,0,0);
-    g.clearRect(0,0,G.size,G.size);
-    const ticks = []; if (al.dur) for (let s = 600; s < al.dur; s += 600) ticks.push(s / al.dur);   // every 10 minutes of this album
-    if (al.status !== 'ready' || !al.oq){
-      const msg = al.status === 'loading' ? al.progress + ' / ' + al.tracks.length : al.status === 'queued' ? 'Waiting' : '';
-      emptyIris(g, G, msg, C);
-      return;
-    }
-    const arc = albumArc(al), key = G.size + '|' + al.L.dpr + '|' + arc;
-    if (!al.base || al.baseKey !== key){
-      al.base = irisBase(G, al.L.dpr, arc, al.oW, al.oR, (c, r) => al.oq[c*al.oR + r], al.lut); al.baseKey = key;
-    }
-    scaleRing(g, G, 1, ticks, C);
-    radial(g, G, 0, G.R1 + 1.5, G.R1 + 8, C.ink, 1.5);   // start, at 12 o'clock
-    g.drawImage(al.base, 0, 0, G.size, G.size);
-    const playing = S.play && S.play.album === al ? al.bounds.find(b => b.t === S.play) : null;
-    const a0 = playing ? playing.start/al.dur : 2, a1 = playing ? (playing.start + curTime())/al.dur : -1;
-    drawBands(g, G, arc, al.oW, al.obands, f => f >= a0 && f <= a1, bandColors(al));
-    al.bounds.slice(0, -1).forEach(b => radial(g, G, b.end/al.dur*arc, G.rb - G.A - 2, G.R1 + 1, C.bg, 1.5));   // gaps between songs
-    if (al.phRaw){ const hot = nearPlayhead(al.phRaw.f, al.phRaw.r, phAlbum(al)); if (hot !== al.phHot){ al.phHot = hot; al.cv.style.cursor = hot ? 'pointer' : ''; if (al.hover) al.hover.f = al.phRaw.f; } }
-    if (al.hover && !al.phHot) irisLine(g, G, al.hover.f, C, 1);
-    if (playing) playheadLine(g, G, a1*arc, C, 2, al.phHot);
-  }
-
-  // ---------- Album view ----------
-  function openAlbum(al){
-    // Snapshot the album's circle before leaving the overview, so its songs can be pulled out of it
-    const from = S.view === 'overview' && al.status === 'ready' && al.bounds && al.L && !reducedMotion()
-      ? { rect: al.cv.getBoundingClientRect(), G: al.L.G, img: copyCanvas(al.cv) } : null;
-    cancelFly();
-    S.album = al;
-    $('albumTitle').textContent = al.name;
-    $('albumArtist').textContent = al.artist.name;
-    $('albumBack').textContent = S.focus ? 'Back to ' + S.focus.name : 'Back to all albums';
-    $('albumArtistBtn').textContent = S.focus ? 'All artists' : 'All ' + al.artist.name + ' albums';
-    const ci = $('albumCover');
-    if (al.coverUrl){ ci.src = al.coverUrl; ci.hidden = false; } else ci.hidden = true;
-    setStatus($('albumStatus'), '');
-    buildGrid(al);
-    showView('album');
-    updateAlbumHeader();
-    window.scrollTo(0, 0);
-    sizeTiles();
-    queueAlbum(al);
-    if (from) pullOutSongs(al, from);
-  }
-  // Overview → album: each song's slice of the album circle lifts out, travels to its place in the
-  // grid and opens into that song's own irisgram (the reverse of foldIntoAlbum)
-  function pullOutSongs(al, from){
-    const songs = al.bounds.filter(b => b.t.L && b.t.cv && b.t.status === 'ready')
-      .map(b => ({ b, img: b.t.cv, G: b.t.L.G }));   // each song's live grid drawing, as it will look
-    if (!songs.length) return;
-    enter($('vAlbum'));
-    songs.forEach(o => o.b.t.cv.style.opacity = 0);
-    animate(950, (g, p) => {
-      const src = ringOf(from.rect, from.G), [cf, ov] = handoff(p);
-      songs.forEach((o, i) => {
-        const t = o.b.t; if (!t.L) return;
-        t.cv.style.opacity = cf;
-        const q = stagger(p, i, songs.length), e = ease(q);
-        const dest = ringOf(t.cv.getBoundingClientRect(), t.L.G);
-        const x = lerp(src.x, dest.x, e), y = lerp(src.y, dest.y, e), R = lerp(src.R, dest.R, e);
-        const d0 = o.b.start/al.dur, d1 = o.b.end/al.dur, c0 = lerp(d0, 0, e), c1 = lerp(d1, ARC, e);
-        const albumA = 1 - clamp01((q - 0.04)/0.36);   // the album's own pixels lift out, then give way to the song's
-        layerBox(g, ov, x, y, R, lg => {
-          drawFan(lg, o.img, o.G, x, y, R, 0, ARC, c0, c1, 48, 1);
-          drawFan(lg, from.img, from.G, x, y, R, d0, d1, c0, c1, 48, albumA);
-        }, 0);
-      });
-    }, () => songs.forEach(o => { o.b.t.cv.style.opacity = ''; }));
-  }
-  function updateAlbumHeader(){
-    const al = S.album; if (!al) return;
-    const ready = al.tracks.filter(t => t.status === 'ready');
-    $('albumMeta').textContent = al.tracks.length + (al.tracks.length === 1 ? ' song' : ' songs') + (al.status === 'ready' ? ', ' + fmt(al.dur) : '');
-    $('albumRamp').style.background = rampCss(al.stops);
-    $('albumBands').innerHTML = bandLegendHtml(al);
-    if (al.status !== 'ready') al.maxSong = Math.max(1, ...ready.map(t => t.dur));
-    al.tracks.forEach(t => {
-      if (t.durEl){ t.durEl.textContent = t.status === 'ready' ? fmt(t.dur) + gainLabel(t) : ''; t.durEl.title = ''; }
-      if (t.nameEl) { t.nameEl.textContent = t.title; t.nameEl.title = t.title; }
-    });
-  }
-  function backToOverview(){
-    const al = S.album;
-    // From the album view, snapshot every song so each can fold back into its slice of the album's circle
-    const songs = S.view === 'album' && al && al.status === 'ready' && al.bounds && !reducedMotion()
-      ? al.bounds.filter(b => b.t.L && b.t.cv && b.t.status === 'ready').map(b => ({ b, G: b.t.L.G, rect: b.t.cv.getBoundingClientRect(), img: copyCanvas(b.t.cv), arc: songArc(b.t) }))
-      : null;
-    cancelFly(); resetMicro(); hideTip();
-    if (al) al.tracks.forEach(t => { t.base = null; t.sbase = null; });  // free memory
-    showView('overview'); sizeCells();
-    if (al) al.stripBox.scrollIntoView({ block:'center' });
-    if (al) al.stripBox.focus({ preventScroll:true });
-    if (songs && songs.length) foldIntoAlbum(al, songs);
-  }
-  // Album → overview: each song's irisgram travels to the album's circle and closes up into the
-  // arc it fills there, so the songs join end to end into the whole album again
-  function foldIntoAlbum(al, songs){
-    enter($('vOverview'));
-    const alImg = al.L ? al.cv : null, alG = al.L && al.L.G;   // the album's live circle, as it will look
-    al.cv.style.opacity = 0;
-    animate(950, (g, p) => {
-      if (!al.L) return;
-      const dest = ringOf(al.cv.getBoundingClientRect(), al.L.G);   // read live: the layout may still be settling
-      const [cf, ov] = handoff(p);
-      al.cv.style.opacity = cf;
-      songs.forEach((o, i) => {
-        const q = stagger(p, i, songs.length), e = ease(q);
-        const src = ringOf(o.rect, o.G);
-        const x = lerp(src.x, dest.x, e), y = lerp(src.y, dest.y, e), R = lerp(src.R, dest.R, e);
-        const d0 = o.b.start/al.dur, d1 = o.b.end/al.dur, c0 = lerp(0, d0, e), c1 = lerp(ARC, d1, e);
-        const songA = 1 - clamp01((q - 0.6)/0.36);   // the song's pixels give way to the album's as it settles
-        layerBox(g, ov, x, y, R, lg => {
-          if (alImg) drawFan(lg, alImg, alG, x, y, R, d0, d1, c0, c1, 48, 1);
-          drawFan(lg, o.img, o.G, x, y, R, 0, ARC, c0, c1, 48, songA);
-        }, 0);
-      });
-    }, () => { al.cv.style.opacity = ''; drawCell(al); });
-  }
-  const songArc = t => ARC;   // every song fills its whole circle
-  function buildGrid(al){
-    const grid = $('grid'); grid.innerHTML = '';
-    al.tracks.forEach(t => {
-      const li = document.createElement('li'); li.className = 'tile';
-      li.innerHTML = '<h3><span class="no"></span><span class="name"></span><span class="dur"></span></h3><div class="tplot" tabindex="0" role="button"><canvas></canvas></div>';
-      li.querySelector('.no').textContent = t.no;
-      t.li = li; t.nameEl = li.querySelector('.name'); t.cv = li.querySelector('canvas'); t.box = li.querySelector('.tplot'); t.durEl = li.querySelector('.dur');
-      t.box.setAttribute('aria-label', t.no + '. ' + t.title + '. Press Enter to enlarge, Space to play.');
-      const hit = e => {
-        if (t.status !== 'ready' || !t.L) return null;
-        const G = t.L.G, p = polarAt(e, t.cv, G), arc = songArc(t);
-        if (p.f > arc || p.r < G.rb - G.A - 4 || p.r > G.R1 + 6) return null;
-        return { f: p.f, at: p.f / arc * t.dur, r: p.r };
-      };
-      t.cv.addEventListener('pointerdown', tapper(e => {
-        const h = hit(e); if (!h) return;
-        if (nearPlayhead(h.f, h.r, phTile(t))) playheadClick(); else playTrack(t, h.at);
-      }, () => { if (t.status === 'ready'){ hideTip(); openSongAnimated(t); } }));
-      t.cv.addEventListener('pointermove', e => {
-        if (e.pointerType === 'touch') return;
-        t.hover = hit(e);
-        const ph = phTile(t);
-        t.phRaw = t.hover ? { f: t.hover.f, r: t.hover.r } : null;
-        t.phHot = !!(t.hover && nearPlayhead(t.hover.f, t.hover.r, ph)); t.cv.style.cursor = t.phHot ? 'pointer' : '';
-        if (t.phHot){ t.hover.f = ph; phTip(e, 'double-click to open the song'); }
-        else if (t.hover) showTip(e, fmt(t.hover.at)); else hideTip();
-        drawTile(t);
-      });
-      t.cv.addEventListener('pointerleave', () => { t.hover = null; t.phRaw = null; t.phHot = false; t.cv.style.cursor = ''; hideTip(); drawTile(t); });
-      t.box.addEventListener('keydown', e => {
-        if (t.status !== 'ready') return;
-        if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); openSongAnimated(t); }
-        else if (e.key === ' '){ e.preventDefault(); e.stopPropagation(); if (S.play === t) toggle(); else playTrack(t, 0); }
-      });
-      grid.appendChild(li);
-    });
-    refreshPlaying();
-  }
-  // Choose the number of columns that gives the largest circles while every song fits on screen
-  // without scrolling. Very long albums on small screens fall back to the scrolling grid.
-  function fitGrid(){
-    const grid = $('grid'), n = S.album.tracks.length;
-    const W = grid.clientWidth, top = grid.getBoundingClientRect().top + window.scrollY;
-    const H = window.innerHeight - top - 64 - 12;   // leave room for the player bar
-    const gx = 24, gy = 12;                          // gaps between columns and rows
-    const heads = S.album.tracks.map(t => t.li && t.li.querySelector('h3'));
-    grid.classList.add('fit');
-    grid.style.gap = gy + 'px ' + gx + 'px'; grid.style.justifyContent = 'center';
-    // For each column count, wrap the names at that column width, add up the tallest label in
-    // each row, and keep the count that leaves room for the largest circles
-    let best = { s:0, c:1, cw:0 };
-    for (let c = 1; c <= n; c++){
-      const rows = Math.ceil(n/c), cw = Math.floor(Math.min(520, (W - (c-1)*gx)/c));
-      if (cw < 48 || cw <= best.s) continue;
-      grid.style.gridTemplateColumns = 'repeat(' + c + ', ' + cw + 'px)';
-      grid.style.setProperty('--tile', cw + 'px');
-      let labs = 0;
-      for (let r = 0; r < rows; r++) labs += Math.max(0, ...heads.slice(r*c, r*c + c).map(h => h ? h.offsetHeight : 0)) + 7;
-      const s = Math.floor(Math.min(cw, (H - labs - (rows-1)*gy)/rows));
-      if (s > best.s) best = { s, c, cw };
-    }
-    if (best.s < (document.body.classList.contains('lock') && innerWidth >= 900 && innerHeight >= 560 ? 40 : 96)){
-      grid.classList.remove('fit'); grid.style.gridTemplateColumns = grid.style.gap = grid.style.justifyContent = '';
-      grid.style.removeProperty('--tile');
-      return;   // very long albums on small screens keep the scrolling grid
-    }
-    grid.style.gridTemplateColumns = 'repeat(' + best.c + ', ' + best.cw + 'px)';
-    grid.style.setProperty('--tile', best.s + 'px');
-  }
-  function sizeTiles(){
-    if (S.view !== 'album' || !S.album) return;
-    fitGrid();
-    const dpr = window.devicePixelRatio || 1;
-    S.album.tracks.forEach(t => {
-      if (!t.box) return;
-      const size = t.box.clientWidth; if (!size) return;
-      t.cv.width = t.cv.height = Math.round(size*dpr); t.cv.style.width = t.cv.style.height = size + 'px';
-      t.L = { size, dpr, G: irisGeom(size, 10) };
-      drawTile(t);
-    });
-  }
-  function drawTile(t){
-    if (!t || !t.L || S.view !== 'album' || S.album !== t.album) return;
-    const g = t.cv.getContext('2d'), C = colors(), G = t.L.G;
-    g.setTransform(t.L.dpr,0,0,t.L.dpr,0,0);
-    g.clearRect(0,0,G.size,G.size);
-    if (t.status !== 'ready'){ emptyIris(g, G, t.status === 'error' ? 'Couldn’t read this file' : t.status === 'working' ? 'Analysing…' : 'Waiting…', C); return; }
-    const arc = songArc(t), key = G.size + '|' + t.L.dpr + '|' + arc;
-    if (!t.base || t.baseKey !== key){
-      t.base = irisBase(G, t.L.dpr, arc, COLS, ROWS, (c, r) => t.q[c*ROWS + r], t.album.lut); t.baseKey = key;
-    }
-    const ticks = []; for (let s = 60; s < t.dur; s += 60) ticks.push(ARC * s / t.dur);   // every minute of this song
-    scaleRing(g, G, ARC, ticks, C);
-    g.drawImage(t.base, 0, 0, G.size, G.size);
-    const isPlay = S.play === t, pf = isPlay ? curTime()/t.dur : -1;
-    drawBands(g, G, arc, COLS, trackBands(t), f => f <= pf, bandColors(t.album));
-    if (t.phRaw){ const hot = nearPlayhead(t.phRaw.f, t.phRaw.r, phTile(t)); if (hot !== t.phHot){ t.phHot = hot; t.cv.style.cursor = hot ? 'pointer' : ''; if (t.hover) t.hover.f = t.phRaw.f; } }
-    if (t.hover && !t.phHot) irisLine(g, G, t.hover.f, C, 1);
-    if (isPlay) playheadLine(g, G, pf*arc, C, 2, t.phHot);
-  }
-
-  // ---------- Frequency readout ----------
-  // What a point on an irisgram means: on the coloured ring, its exact frequency and the part of the
-  // spectrum it falls in; on the waveform rings, which band that ring shows. The ranges are the
-  // conventional ones audio engineers use; what sounds there is what usually does, not a detection.
-  const SPECTRUM = [
-    [60,    'Sub-bass',   'deep bass, kick body'],
-    [250,   'Bass',       'bass line, kick'],
-    [500,   'Low mids',   'guitar, piano body'],
-    [2000,  'Mids',       'vocals, most instruments'],
-    [4000,  'Upper mids', 'vocal clarity, attack'],
-    [6000,  'Presence',   'consonants, snare'],
-    [Infinity, 'Brilliance', 'hi-hats, cymbals']
-  ];
-  const fmtHz = f => f < 1000 ? Math.round(f/ (f < 100 ? 1 : 5)) * (f < 100 ? 1 : 5) + ' Hz' : (f/1000).toFixed(f < 10000 ? 1 : 0).replace(/\.0$/, '') + ' kHz';
-  // "250–500 Hz", "2–4 kHz", "500 Hz–2 kHz"
-  const fmtRange = (a, b) => (a < 1000) === (b < 1000) ? fmtHz(a).replace(/ k?Hz$/, '') + '–' + fmtHz(b) : fmtHz(a) + '–' + fmtHz(b);
-  const freqAt = (G, r, fmax) => FMIN * Math.pow(fmax/FMIN, Math.max(0, Math.min(1, (r - G.R0)/(G.R1 - G.R0))));
-  function readout(G, r, fmax){
-    if (r >= G.R0 - 1 && r <= G.R1 + 1){
-      const f = freqAt(G, r, fmax), band = SPECTRUM.find(b => f < b[0]);
-      const lo = SPECTRUM[SPECTRUM.indexOf(band) - 1], from = lo ? lo[0] : FMIN, to = band[0] === Infinity ? fmax : band[0];
-      return { r, text: fmtHz(f), sub: band[1] + ', ' + fmtRange(from, to) + ' · often ' + band[2] };
-    }
-    const inner = G.rb - G.A, lane = 2*G.A/3;
-    if (r >= inner && r <= G.rb + G.A){
-      const b = BANDS[Math.min(2, Math.floor((r - inner)/lane))];
-      return { r: null, text: b.name + ' band', sub: fmtRange(b.f0, Math.min(b.f1, fmax)) + ' · ' + b.hint };
-    }
-    return null;
-  }
-  // A faint circle at the hovered frequency, tracing it all the way round
-  function freqGuide(g, G, r, C){
-    if (r == null) return;
-    g.save(); g.strokeStyle = '#ffffff'; g.globalAlpha = 0.55; g.lineWidth = 1;
-    g.beginPath(); g.arc(G.cx, G.cy, r, angOf(0), angOf(ARC)); g.stroke(); g.restore();
-  }
-
-  // ---------- Song view ----------
-  function openSong(t){
-    if (S.song && S.song !== t) S.song.sbase = null;
-    S.song = t; resetMicro(); S.hover = null;
-    $('songTitle').textContent = t.title;
-    $('songMeta').textContent = t.album.artist.name + ', ' + t.album.name + ', song ' + t.no + ' of ' + t.album.tracks.length + ', ' + fmt(t.dur);
-    const sc = $('songCover');
-    if (t.album.coverUrl){ sc.src = t.album.coverUrl; sc.hidden = false; } else sc.hidden = true;
-    plot.setAttribute('aria-valuemax', Math.round(t.dur));
-    $('songBands').innerHTML = bandLegendHtml(t.album);
-    showView('song');
-    window.scrollTo(0, 0);
-    sizeSong();
-    setTimeout(() => { if (S.song === t) ensureDecoded(t).catch(() => {}); }, 120);
-    plot.focus({ preventScroll:true });
-  }
-  function backToAlbum(){
-    if (waveBox.open){ waveBox.close(); S.wave = null; }
-    const t = S.song;
-    // Snapshot the whole song where it sits now (centred, or slid aside for a close-up) before leaving
-    const from = S.view === 'song' && t && S.layout && !reducedMotion() ? { rect: cv.getBoundingClientRect(), G: S.layout.G, img: copyCanvas(cv) } : null;
-    cancelFly();
-    if (t) t.sbase = null;
-    resetMicro(); S.hover = null; hideTip();
-    showView('album'); sizeTiles();
-    if (t && t.li){ t.li.scrollIntoView({ block:'center' }); t.box.focus({ preventScroll:true }); }
-    if (from && t) flyBackToTile(t, from);
-  }
-  function sizeSong(){
-    if (S.view !== 'song') return;
-    const w = plot.clientWidth;
-    const top = plot.getBoundingClientRect().top + window.scrollY;
-    const hv = $('songHint'); if (!hv.hidden && hv.offsetHeight) S.hintH = hv.offsetHeight;
-    const below = (S.hintH || 22) + 12;   // one line of hint below the circle, whichever hint is showing
-    const reserve = below + 24 + (document.body.classList.contains('has-bar') ? 64 : 0);   // hint text and player bar
-    const size = Math.round(Math.max(240, Math.min(w, window.innerHeight - top - reserve)));
-    const dpr = window.devicePixelRatio || 1;
-    cv.width = cv.height = Math.round(size*dpr); cv.style.width = cv.style.height = size + 'px';
-    S.layout = { size, dpr, G: irisGeom(size, 34) };
-    applyStage();
-    sizeMicro();
-    drawSong();
-  }
-  // With a close-up open, the whole song slides left (and shrinks only if both can't fit) and the
-  // close-up takes the right-hand side at the same size. On narrow screens the close-up sits below.
-  const GAP = 48;
-  function stageLayout(){
-    const W = stage.clientWidth, S0 = S.layout.size, s = Math.floor(Math.min(S0, (W - GAP)/2));
-    if (s < 280) return { split:false, size: Math.round(Math.max(300, Math.min(W, window.innerHeight*0.72))) };
-    return { split:true, size:s, shift: GAP/2 + s/2, k: s/S0, left: W/2 + GAP/2, top: plot.offsetTop + (S0 - s)/2 };
-  }
-  function applyStage(){
-    if (!S.layout) return;
-    const L = S.microOpen ? stageLayout() : null;
-    S.stage = L;
-    const split = !!(L && L.split);
-    stage.classList.toggle('split', split);
-    cv.style.transform = split ? 'translateX(' + (-L.shift) + 'px) scale(' + L.k + ')' : '';
-    if (split){ Object.assign(microEl.style, { left: L.left + 'px', top: L.top + 'px', width: L.size + 'px' }); microHead.style.paddingLeft = L.left + 'px'; }
-    else { microEl.style.left = microEl.style.top = microEl.style.width = ''; microHead.style.paddingLeft = ''; }
-  }
-  let animT;
-  function stageAnim(){ stage.classList.add('anim'); clearTimeout(animT); animT = setTimeout(() => stage.classList.remove('anim'), 850); }
-  // Close the close-up at once, with no animation (leaving the song view)
-  function resetMicro(){
-    S.micro = null; S.microOpen = false; S.fly = null; S.openingMicro = false; S.closing = null; S.mhoverPt = null; S.mhoverR = null; lensEl.hidden = true;
-    microEl.hidden = true; microHead.hidden = true; microHint.hidden = true; $('songHint').hidden = false; mcv.style.opacity = '';
-    clearTimeout(animT); stage.classList.remove('anim', 'split'); cv.style.transform = '';
-    microEl.style.left = microEl.style.top = microEl.style.width = ''; microHead.style.paddingLeft = '';
-  }
-  // Frequency labels sit in the gap at 12 o'clock; time labels run around the outside
-  function irisLabels(g, G, fmax, ticks, C){
-    // The frequency scale sits against the 12 o'clock edge. The gap is now too thin to hold it, so
-    // each label carries a thin page-coloured outline to stay legible over the end of the song.
-    g.font = '500 9px ' + FONT; g.textAlign = 'right'; g.textBaseline = 'middle';
-    g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = C.bg;
-    const lr = Math.log(fmax/FMIN);
-    [[60,'60 Hz'],[250,'250'],[1000,'1k'],[4000,'4k'],[10000,'10k']].forEach(([f,lab]) => {
-      if (f > fmax) return;
-      const y = G.cy - (G.R0 + (G.R1 - G.R0)*Math.log(f/FMIN)/lr);
-      g.strokeText(lab, G.cx - 3, y);
-      g.fillStyle = C.muted; g.fillText(lab, G.cx - 3, y);
-    });
-    g.font = '10px ' + FONT;
-    g.textAlign = 'center';
-    ticks.forEach(([f, lab]) => {
-      radial(g, G, f, G.R1 + 2, G.R1 + 8, C.faint, 1);
-      if (lab === null) return;
-      const a = angOf(f), r = G.R1 + 20;
-      g.fillStyle = C.muted; g.fillText(lab, G.cx + Math.cos(a)*r, G.cy + Math.sin(a)*r);
-    });
-  }
-  function songHit(e){
-    const G = S.layout.G, p = polarAt(e, cv, G);
-    if (p.f > ARC || p.r < G.rb - G.A - 6 || p.r > G.R1 + 10) return null;
-    return { f: p.f, at: p.f / ARC * S.song.dur, r: p.r };
-  }
-  function drawSong(){
-    if (S.view !== 'song' || !S.layout || !S.song) return;
-    const t = S.song, g = cv.getContext('2d'), Ly = S.layout, G = Ly.G, C = colors();
-    g.setTransform(Ly.dpr,0,0,Ly.dpr,0,0);
-    g.clearRect(0,0,G.size,G.size);
-    const key = G.size + '|' + Ly.dpr;
-    if (!t.sbase || t.sbaseKey !== key){ t.sbase = irisBase(G, Ly.dpr, ARC, COLS, ROWS, (c, r) => t.q[c*ROWS + r], t.album.lut); t.sbaseKey = key; }
-    g.drawImage(t.sbase, 0, 0, G.size, G.size);
-    const mine = S.play === t, time = mine ? curTime() : 0, pf = mine ? time/t.dur : -1;
-    drawBands(g, G, ARC, COLS, trackBands(t), f => f <= pf, bandColors(t.album));
-    const step = t.dur > 240 ? 60 : t.dur > 90 ? 30 : 10, ticks = [];
-    for (let s = step; s <= t.dur; s += step) ticks.push([ARC*s/t.dur, G.size < 480 && (s/step) % 2 ? null : fmt(s)]);   // 0:00 is the gap at 12 o'clock
-    irisLabels(g, G, t.fmax, ticks, C);
-    if (S.micro && S.micro.t === t && S.microOpen){
-      const mc = mine && !S.micro.frozen ? time : S.micro.center;
-      const f0 = ARC*Math.max(0, mc - WIN/2)/t.dur, f1 = ARC*Math.min(t.dur, mc + WIN/2)/t.dur;
-      if (S.fly){   // the slice leaves a gap that closes again as it settles on the right
-        const al = 0.85*Math.sin(Math.PI*S.fly.p);
-        if (al > 0.01){ g.save(); g.globalAlpha = al; g.fillStyle = C.bg; g.beginPath();
-          g.arc(G.cx, G.cy, G.R1 + 0.5, angOf(f0), angOf(f1)); g.arc(G.cx, G.cy, G.rb - G.A - 2, angOf(f1), angOf(f0), true);
-          g.closePath(); g.fill(); g.restore(); }
-      }
-      wedge(g, G, f0, f1, G.R0, G.R1, '#ffffff');
-      wedge(g, G, f0, f1, G.rb - G.A - 2, G.rb + G.A + 2, C.ink);
-    }
-    if (S.closing && S.closing.t === t){   // the gap the returning slice will fill, closing exactly as it lands
-      const Z = S.closing, al = 1 - clamp01((Z.p - MOVE_END)/0.08);
-      if (al > 0.01){ g.save(); g.globalAlpha = al; g.fillStyle = C.bg; g.beginPath();
-        g.arc(G.cx, G.cy, G.R1 + 0.5, angOf(Z.f0), angOf(Z.f1)); g.arc(G.cx, G.cy, G.rb - G.A - 2, angOf(Z.f1), angOf(Z.f0), true);
-        g.closePath(); g.fill(); g.restore(); }
-    }
-    if (S.songRaw){ const hot = nearPlayhead(S.songRaw.f, S.songRaw.r, phSong()); if (hot !== S.phHot){ S.phHot = hot; cv.style.cursor = hot ? 'pointer' : (S.waveHot ? 'zoom-in' : ''); S.hover = S.songRaw.f; } }
-    if (S.waveHot && !S.phHot) waveHalo(g, G);
-    if (S.hover !== null && !S.phHot){ freqGuide(g, G, S.hoverR, C); irisLine(g, G, S.hover, C, 1); }
-    if (mine) playheadLine(g, G, pf*ARC, C, 2, S.phHot);
-    plot.setAttribute('aria-valuenow', Math.round(time));
-    plot.setAttribute('aria-valuetext', fmt(time) + ' of ' + fmt(t.dur));
-    drawMicro(mine ? time : -1, C);
-    drawWaveBig();
-  }
-
-  // ---------- Close-up ----------
-  // A 20-second window that travels with the playhead. Columns are analysed on demand and kept,
-  // so each frame only computes the few new columns that have scrolled into view.
-  async function openMicro(e){
-    const t = S.song, h = songHit(e); if (!h) return;
-    if (S.closing) cancelFly();
-    const MT = 'Close-up: 20 s around the playhead (at 6 o’clock), from the outlined slice';
-    if (!S.microOpen){ $('microTitle').textContent = 'Loading close-up…'; microHint.hidden = false; $('songHint').hidden = true; }
-    let cur;
-    try { cur = await ensureDecoded(t); } catch (err){ $('microTitle').textContent = 'This song couldn’t be decoded for a close-up.'; return; }
-    if (S.song !== t || S.view !== 'song') return;
-    if (S.openingMicro) return;   // a pull-out is already being prepared
-    // The song exactly as it looks now, so the slice can leave it pixel for pixel
-    const snap = { img: copyCanvas(cv), G: S.layout.G };
-    if (!S.micro || S.micro.t !== t){
-      const sr = cur.buf.sampleRate, fmax = Math.min(FMAX, sr/2), ratio = fmax / FMIN, total = Math.ceil(t.dur * MCPS);
-      const P = microPool(total);
-      const b0 = new Int32Array(MROWS), b1 = new Int32Array(MROWS);
-      for (let r = 0; r < MROWS; r++){
-        const f0 = FMIN * Math.pow(ratio, r/MROWS), f1 = FMIN * Math.pow(ratio, (r+1)/MROWS);
-        b0[r] = Math.floor(f0*MN/sr); b1[r] = Math.max(b0[r]+1, Math.ceil(f1*MN/sr));
-      }
-      const win = new Float32Array(MN); for (let i = 0; i < MN; i++) win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(MN-1));
-      const lr = Math.log(fmax/FMIN), rowOf = f => Math.max(0, Math.min(MROWS, Math.round(MROWS*Math.log(f/FMIN)/lr)));
-      S.micro = { t, mono: cur.mono, sr, fmax, total, b0, b1, win, re: P.re, im: P.im,
-        q: P.q, done: P.done, bands: P.bands,
-        bandRows: BANDS.map(b => { const r0 = rowOf(b.f0); return [r0, Math.max(r0 + 1, rowOf(Math.min(b.f1, fmax)))]; }),
-        wb: P.wb };
-    }
-    const M = S.micro;
-    // Analyse the whole window before anything moves, so nothing fills in mid-flight. While the
-    // song plays, the window is fixed where the playhead will be when the flight lands, so the
-    // close-up is already in step with the song at the hand-over and never jumps.
-    const playingNow = () => S.playing && S.play === t;
-    const here = () => S.play === t ? curTime() : h.at;
-    S.openingMicro = true;
-    try {
-      await fillMicro(M, here() - WIN/2 - 0.5, here() + WIN/2 + MICRO_FLY/1000 + 2);
-      if (S.micro !== M || S.song !== t || S.view !== 'song'){ if (!S.microOpen){ microHint.hidden = true; $('songHint').hidden = false; } return; }
-      const c = Math.min(t.dur, here() + (playingNow() ? MICRO_FLY/1000 : 0));
-      fillMicroNow(M, c - WIN/2 - 0.2, c + WIN/2 + 0.2);
-      M.center = M.shown = c; M.frozen = true;
-    } finally { S.openingMicro = false; }
-    // The song slides left while the selected 20 seconds are pulled out of it and opened into
-    // the close-up on the right
-    S.microOpen = true; microEl.hidden = false; microHint.hidden = false; $('songHint').hidden = true;
-    $('microTitle').textContent = MT;
-    stageAnim(); applyStage(); sizeMicro();
-    mcv.style.opacity = $('microX').style.opacity = $('microMag').style.opacity = 0;   // hidden until the pulled-out slice has opened over it
-    drawSong();
-    pullOutMicro(snap);
-  }
-  const MICRO_FLY = 850;
-  async function fillMicro(M, t0, t1){
-    const c0 = Math.max(0, Math.floor(t0*MCPS)), c1 = Math.min(M.total, Math.ceil(t1*MCPS));
-    let dl = performance.now() + 10;
-    for (let c = c0; c < c1; c++){
-      if (!M.done[c]) microColumn(M, c);
-      if (performance.now() > dl){ await new Promise(r => setTimeout(r)); if (S.micro !== M) return; dl = performance.now() + 10; }
-    }
-  }
-  function fillMicroNow(M, t0, t1){
-    for (let c = Math.max(0, Math.floor(t0*MCPS)), c1 = Math.min(M.total, Math.ceil(t1*MCPS)); c < c1; c++) if (!M.done[c]) microColumn(M, c);
-  }
-  function pullOutMicro(snap){
-    const M = S.micro; if (!M) return;
-    const F = S.fly = { p:0 }, t = M.t, c = M.center;
-    const fs0 = ARC*(c - WIN/2)/t.dur, fs1 = ARC*(c + WIN/2)/t.dur;   // where the slice sits on the song
-    animate(MICRO_FLY, (g, p) => {
-      if (S.fly !== F || S.micro !== M || !S.mlayout || S.view !== 'song') return;
-      F.p = p;
-      drawSong();
-      const e = move(p), Gs = S.layout.G, Gm = S.mlayout.G;
-      const a = ringOf(cv.getBoundingClientRect(), Gs), b = ringOf(mcv.getBoundingClientRect(), Gm);
-      const x = lerp(a.x, b.x, e), y = lerp(a.y, b.y, e), R = lerp(a.R, b.R, e);
-      const c0 = lerp(fs0, 0, e), c1 = lerp(fs1, ARC, e);
-      const [under, over] = handoff(p);
-      mcv.style.opacity = $('microX').style.opacity = $('microMag').style.opacity = under;
-      // The close-up's own pixels open out; for the first moments the song's own pixels lie over
-      // them, so the slice leaves the song looking exactly as it did there
-      const songA = 1 - clamp01((p - 0.04)/0.3);
-      layerBox(g, over, x, y, R, lg => {
-        drawFan(lg, mcv, Gm, x, y, R, 0, ARC, c0, c1, 90, 1);
-        drawFan(lg, snap.img, snap.G, x, y, R, fs0, fs1, c0, c1, 90, songA);
-      }, 0);
-    }, () => { M.frozen = false; if (S.fly === F){ S.fly = null; mcv.style.opacity = $('microX').style.opacity = $('microMag').style.opacity = ''; drawSong(); } });
-  }
-  // One set of buffers, grown when a longer song needs it, so switching songs allocates nothing new
-  let POOL = null;
-  function microPool(total){
-    if (!POOL || POOL.cap < total){
-      const cap = Math.ceil(total * 1.25);
-      POOL = { cap, q: new Uint8Array(cap*MROWS), done: new Uint8Array(cap), bands: BANDS.map(() => new Float32Array(cap)),
-               re: new Float32Array(MN), im: new Float32Array(MN), wb: BANDS.map(() => new Float32Array(WIN*MCPS)) };
-    } else POOL.done.fill(0, 0, total);
-    return POOL;
-  }
-  function microColumn(M, c){
-    if (M.done[c]) return;
-    const centre = Math.floor((c + 0.5)/MCPS*M.sr) - MN/2, len = M.mono.length, re = M.re, im = M.im, offset = 20*Math.log10(4096/MN), k255 = 255/(QHI-QLO);
-    for (let i = 0; i < MN; i++){ const k = centre + i; re[i] = (k >= 0 && k < len ? M.mono[k] : 0) * M.win[i]; im[i] = 0; }
-    fft(re, im);
-    const base = c*MROWS;
-    for (let r = 0; r < MROWS; r++){
-      let m = 0;
-      for (let b = M.b0[r]; b < M.b1[r]; b++){ const v = re[b]*re[b] + im[b]*im[b]; if (v > m) m = v; }
-      const db = 10*Math.log10(m + 1e-12) + offset + (M.t.gain || 0);
-      M.q[base + r] = Math.max(0, Math.min(255, Math.round((db - QLO)*k255)));
-    }
-    for (let k = 0; k < BANDS.length; k++){
-      const [r0, r1] = M.bandRows[k]; let sum = 0;
-      for (let r = r0; r < r1; r++) sum += QPOW[M.q[base + r]];
-      M.bands[k][c] = Math.max(0, Math.min(1, (10*Math.log10(sum/(r1 - r0)) - BANDS[k].lo)/(BANDS[k].hi - BANDS[k].lo)));
-    }
-    M.done[c] = 1;
-  }
-  // Hiding the close-up slides the whole song back to the centre
-  // Hiding the close-up: the 20 seconds fold back up and fly home into their place in the whole
-  // song, which slides back to the centre to meet them (the pull-out in reverse)
-  function closeMicro(){
-    cancelFly();
-    const M = S.micro, t = S.song;
-    const canFly = M && t && M.t === t && S.mlayout && S.layout && !reducedMotion() && !microEl.hidden;
-    const from = canFly ? { rect: mcv.getBoundingClientRect(), G: S.mlayout.G } : null;   // the close-up keeps its pixels
-    const c = M ? (M.shown !== undefined ? M.shown : M.center) : 0;
-    S.microOpen = false; S.fly = null; S.mhoverPt = null; S.mhoverR = null; hideTip(); lensEl.hidden = true;
-    if (canFly){
-      // the whole song exactly as it will look with the slice back in place, to land on
-      drawSong(); var home = { img: copyCanvas(cv), G: S.layout.G };
-    }
-    microEl.hidden = true; microHead.hidden = true; microHint.hidden = true; $('songHint').hidden = false;
-    stageAnim(); applyStage(); drawSong();
-    if (!canFly){ S.micro = null; return; }
-    const fs0 = ARC*(c - WIN/2)/t.dur, fs1 = ARC*(c + WIN/2)/t.dur;
-    const Z = S.closing = { t, p:0, f0:fs0, f1:fs1 };
-    animate(MICRO_FLY, (g, p) => {
-      if (S.closing !== Z || S.view !== 'song') return;
-      Z.p = p;
-      drawSong();
-      const e = move(p), a = ringOf(from.rect, from.G), b = ringOf(cv.getBoundingClientRect(), S.layout.G);
-      const x = lerp(a.x, b.x, e), y = lerp(a.y, b.y, e), R = lerp(a.R, b.R, e);
-      const c0 = lerp(0, fs0, e), c1 = lerp(ARC, fs1, e);
-      const [, over] = handoff(p);
-      // the song's own pixels for this stretch underneath; the close-up's pixels on top give way to
-      // them as the slice settles, so it lands looking exactly like the part of the song it came from
-      const closeA = 1 - clamp01((p - 0.45)/0.3);
-      layerBox(g, over, x, y, R, lg => {
-        drawFan(lg, home.img, home.G, x, y, R, fs0, fs1, c0, c1, 90, 1);
-        drawFan(lg, mcv, from.G, x, y, R, 0, ARC, c0, c1, 90, closeA);
-      }, 0);
-    }, () => {
-      if (S.closing === Z) S.closing = null;
-      if (S.micro === M && !S.microOpen) S.micro = null;
-      drawSong();
-    });
-  }
-  // Precompute, for every pixel of the ring, where it falls in the window (0–1) and which frequency row it shows
-  function sizeMicro(){
-    if (!S.micro || !S.microOpen || !S.layout) return;
-    const size = S.stage ? S.stage.size : Math.round(Math.max(300, Math.min(stage.clientWidth, window.innerHeight*0.72)));
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    mcv.width = mcv.height = Math.round(size*dpr); mcv.style.width = mcv.style.height = size + 'px';
-    const G = irisGeom(size, 34), px = Math.round(size*dpr), key = size + '|' + dpr;
-    if (S.mlayout && S.mlayout.key === key) return;
-    const cx = G.cx*dpr, cy = G.cy*dpr, R0 = G.R0*dpr, R1 = G.R1*dpr, span = R1 - R0;
-    const max = px*px, pix = new Int32Array(max), u = new Float32Array(max), row = new Uint8Array(max), alpha = new Uint8Array(max);
-    let n = 0;
-    for (let y = 0; y < px; y++){
-      const dy = y + 0.5 - cy;
-      for (let x = 0; x < px; x++){
-        const dx = x + 0.5 - cx, r = Math.sqrt(dx*dx + dy*dy);
-        if (r < R0 - 1 || r > R1 + 1) continue;
-        let a = Math.atan2(dx, -dy); if (a < 0) a += TAU;
-        const f = a / TAU; if (f >= ARC) continue;
-        const al = Math.max(0, Math.min(1, r - R0 + 0.5, R1 - r + 0.5, (ARC - f)*TAU*r + 0.5, f*TAU*r + 0.5));
-        if (al <= 0) continue;
-        pix[n] = (y*px + x)*4; u[n] = f/ARC; row[n] = Math.max(0, Math.min(MROWS-1, ((r - R0)/span*MROWS) | 0)); alpha[n] = Math.round(al*255); n++;
-      }
-    }
-    const off = document.createElement('canvas'); off.width = off.height = px;
-    const octx = off.getContext('2d');
-    S.mlayout = { key, size, dpr, G, off, octx, img: octx.createImageData(px, px), n,
-      pix: pix.slice(0, n), u: u.slice(0, n), row: row.slice(0, n), alpha: alpha.slice(0, n) };
-  }
-  function microCenter(time){
-    const M = S.micro;
-    if (M.frozen) return M.center;                        // held still while the close-up flies in
-    if (S.play === M.t && time >= 0) M.center = time;   // follow the playhead
-    return M.center;
-  }
-  function drawMicro(time, C){
-    if (!S.micro || !S.mlayout || !S.microOpen) return;
-    const M = S.micro, Ly = S.mlayout, G = Ly.G, g = mcv.getContext('2d');
-    // Analyse the window around the playhead. The first time, it unfolds from the playhead outward;
-    // after a jump, the previous view stays on screen until the new window is ready, then switches at once.
-    const target = microCenter(time), colsW = WIN*MCPS;
-    const cMid = Math.floor(target*MCPS), half = Math.ceil(colsW/2) + 1, deadline = performance.now() + 8;
-    let pending = false;
-    for (let k = 0; k <= half; k++){
-      for (const c of [cMid + k, cMid - k - 1]){
-        if (c < 0 || c >= M.total || M.done[c]) continue;
-        if (performance.now() > deadline){ pending = true; break; }
-        microColumn(M, c);
-      }
-      if (pending) break;
-    }
-    if (!pending || M.shown === undefined) M.shown = target;
-    const center = M.shown, t0 = center - WIN/2, cStart = Math.floor(t0*MCPS);
-    if (pending && !S.playing) requestAnimationFrame(() => drawSong());
-    // Ring
-    const lut = M.t.album.lut, d = Ly.img.data, n = Ly.n;
-    for (let i = 0; i < n; i++){
-      const c = Math.floor((t0 + Ly.u[i]*WIN)*MCPS), p = Ly.pix[i];
-      if (c < 0 || c >= M.total || !M.done[c]){ d[p+3] = 0; continue; }
-      const k = M.q[c*MROWS + Ly.row[i]]*3;
-      d[p] = lut[k]; d[p+1] = lut[k+1]; d[p+2] = lut[k+2]; d[p+3] = Ly.alpha[i];
-    }
-    Ly.octx.putImageData(Ly.img, 0, 0);
-    g.setTransform(Ly.dpr,0,0,Ly.dpr,0,0);
-    g.clearRect(0,0,G.size,G.size);
-    g.imageSmoothingEnabled = true;
-    g.drawImage(Ly.off, 0, 0, G.size, G.size);
-    // Waveform rings for the same window
-    for (let j = 0; j < colsW; j++){
-      const c = cStart + j, ok = c >= 0 && c < M.total && M.done[c];
-      for (let k = 0; k < BANDS.length; k++) M.wb[k][j] = ok ? M.bands[k][c] : 0;
-    }
-    const pf = time >= 0 && S.play === M.t ? (time - t0)/WIN : -1;
-    drawBands(g, G, ARC, colsW, M.wb, f => f <= pf, bandColors(M.t.album));
-    // Seconds around the outside move with the window
-    const ticks = [];
-    for (let s = Math.max(0, Math.ceil(t0)); s <= Math.min(M.t.dur, t0 + WIN); s++) ticks.push([ARC*(s - t0)/WIN, fmt(s)]);
-    irisLabels(g, G, M.fmax, ticks, C);
-    if (S.mhoverPt) microTip();
-    freqGuide(g, G, S.mhoverR, C);
-    if (S.mwaveHot && !S.mphHot && S.mhoverPt) waveHalo(g, G);
-    if (pf >= 0 && pf <= 1) playheadLine(g, G, pf*ARC, C, 2, S.mphHot);
-    M.view = { t0, pf };
-    drawLens(C);
-  }
-  // ---------- Magnifier ----------
-  // Inside the ring the lens is drawn again from the analysis itself (not by stretching the
-  // screen image), so every time slice and frequency band stays crisp; around it, the close-up's
-  // own picture is enlarged. The frequency guide and the playhead are drawn on top at lens scale.
-  const LENS = 190, ZOOM = 3;
-  const lensEl = $('lens');
-  function drawLens(C){
-    const M = S.micro, Ly = S.mlayout, pt = S.mhoverPt;
-    if (!S.lensOn || !M || !Ly || !pt || !M.view || !S.microOpen){ lensEl.hidden = true; return; }
-    const G = Ly.G, rect = mcv.getBoundingClientRect(), k = rect.width / G.size;
-    const lx = (pt.clientX - rect.left)/k, ly = (pt.clientY - rect.top)/k;   // pointer in close-up units
-    const dpr = window.devicePixelRatio || 1, px = Math.round(LENS*dpr);
-    if (lensEl.width !== px){ lensEl.width = lensEl.height = px; lensEl.style.width = lensEl.style.height = LENS + 'px'; }
-    const sec = microEl.getBoundingClientRect();
-    lensEl.style.left = (pt.clientX - sec.left - LENS/2) + 'px'; lensEl.style.top = (pt.clientY - sec.top - LENS/2) + 'px';
-    lensEl.hidden = false;
-    const g = lensEl.getContext('2d');
-    g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0, px, px);
-    g.save(); g.beginPath(); g.arc(px/2, px/2, px/2, 0, TAU); g.clip();
-    g.fillStyle = C.bg; g.fillRect(0, 0, px, px);
-    // the close-up's own picture, enlarged (waveform rings, labels)
-    const span = LENS/ZOOM, sdpr = mcv.width / G.size;
-    g.imageSmoothingEnabled = true;
-    g.drawImage(mcv, (lx - span/2)*sdpr, (ly - span/2)*sdpr, span*sdpr, span*sdpr, 0, 0, px, px);
-    // the ring, re-drawn from the data at full lens resolution
-    const img = g.getImageData(0, 0, px, px), d = img.data, lut = M.t.album.lut;
-    const t0 = M.view.t0, R0 = G.R0, R1 = G.R1, spanR = R1 - R0, s2 = 1/(ZOOM*dpr);
-    for (let y = 0; y < px; y++){
-      const my = ly + (y + 0.5 - px/2)*s2, dy = my - G.cy;
-      for (let x = 0; x < px; x++){
-        const mx = lx + (x + 0.5 - px/2)*s2, dx = mx - G.cx, r = Math.sqrt(dx*dx + dy*dy);
-        if (r < R0 || r > R1) continue;
-        let a = Math.atan2(dx, -dy); if (a < 0) a += TAU;
-        const f = a / TAU; if (f >= ARC) continue;
-        const c = Math.floor((t0 + f/ARC*WIN)*MCPS); if (c < 0 || c >= M.total || !M.done[c]) continue;
-        const row = Math.max(0, Math.min(MROWS - 1, ((r - R0)/spanR*MROWS) | 0)), q = M.q[c*MROWS + row]*3, p = (y*px + x)*4;
-        d[p] = lut[q]; d[p+1] = lut[q+1]; d[p+2] = lut[q+2]; d[p+3] = 255;
-      }
-    }
-    g.putImageData(img, 0, 0);
-    // guide circle and playhead at lens scale
-    g.setTransform(ZOOM*dpr, 0, 0, ZOOM*dpr, (LENS/2 - lx*ZOOM)*dpr, (LENS/2 - ly*ZOOM)*dpr);
-    freqGuide(g, G, S.mhoverR, C);
-    const pf = M.view.pf; if (pf >= 0 && pf <= 1) irisLine(g, G, pf*ARC, C, 2/ZOOM);
-    g.restore();
-    // a small cross marks the exact point being read
-    g.setTransform(dpr,0,0,dpr,0,0); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(LENS/2 - 6, LENS/2); g.lineTo(LENS/2 + 6, LENS/2); g.moveTo(LENS/2, LENS/2 - 6); g.lineTo(LENS/2, LENS/2 + 6); g.stroke();
-  }
-  function setLens(on){
-    S.lensOn = !!on;
-    $('microMag').setAttribute('aria-pressed', String(S.lensOn));
-    $('microPlot').classList.toggle('magnifying', S.lensOn);
-    if (!S.lensOn) lensEl.hidden = true; else drawSong();
-  }
-
-  // ---------- Playback ----------
-  function ensureDecoded(t){
-    if (S.cur && S.cur.t === t) return Promise.resolve(S.cur);
-    if (S.decoding && S.decoding.t === t) return S.decoding.p;
-    const p = (async () => {
-      const buf = await decode(await getBytes(t.src));
-      const cur = { t, buf, mono: toMono(buf) };
-      S.cur = cur;
-      if (S.decoding && S.decoding.t === t) S.decoding = null;
-      return cur;
-    })();
-    S.decoding = { t, p };
-    p.catch(() => { if (S.decoding && S.decoding.t === t) S.decoding = null; });
-    return p;
-  }
-  // Playback streams through an audio element, so a song starts as soon as its first moments
-  // arrive instead of after the whole file has been downloaded and decoded. (The full decode is
-  // still made, in the background, for the close-up.)
-  const audio = new Audio(); audio.preload = 'auto';
-  const urlOf = t => t.url || (t.url = srcUrl(t.src));
-  function setTime(at){ S.awaitSeek = true; try { audio.currentTime = at; } catch (e){} }
-  audio.addEventListener('seeked', () => { S.awaitSeek = false; });
-  audio.addEventListener('ended', () => {
-    const t = S.play; if (!t) return;
-    S.playing = false; S.offset = 0;
-    const next = t.album.tracks[t.idx + 1];
-    if (S.view !== 'song' && next && next.status === 'ready') playTrack(next, 0);
-    else { refreshPlaying(); drawAll(); }
-  });
-  const curTime = () => {
-    const t = S.play; if (!t) return 0;
-    // until the jump has landed, report where we asked to be, so the line never flickers back
-    if (!S.playing || S.awaitSeek || audio.dataset.k !== t.key) return S.offset;
-    return Math.min(t.dur || 0, audio.currentTime);
-  };
-  function playTrack(t, at){
-    if (!t || t.status !== 'ready') return;
-    const token = ++S.playToken, prev = S.play;
-    at = Math.min(Math.max(0, at || 0), Math.max(0, (t.dur || 0) - 0.05));
-    if (audio.dataset.k !== t.key){ audio.src = urlOf(t); audio.dataset.k = t.key; }
-    // the playhead moves to the clicked spot at once; the sound follows a moment later
-    S.play = t; S.playing = true; S.offset = at;
-    if (audio.readyState >= 1) setTime(at);
-    else { S.awaitSeek = true; audio.addEventListener('loadedmetadata', () => { if (token === S.playToken) setTime(S.offset); }, { once:true }); }
-    const p = audio.play();
-    if (p && p.catch) p.catch(e => { if (token === S.playToken && e.name !== 'AbortError'){ S.playing = false; refreshPlaying(); drawAll(); } });
-    if (prev && prev !== t){ drawTile(prev); if (prev.album !== t.album) drawCell(prev.album); }
-    refreshPlaying(); drawAll(); loop();
-  }
-  function pause(){ S.offset = curTime(); S.playing = false; audio.pause(); refreshPlaying(); drawAll(); }
-  function toggle(){
-    if (S.view === 'song' && S.play !== S.song) return playTrack(S.song, 0);
-    if (!S.play){
-      const al = S.view === 'album' ? S.album : S.albums.find(a => a.status === 'ready');
-      const t = al && al.tracks.find(t => t.status === 'ready'); if (t) playTrack(t, 0); return;
-    }
-    if (S.playing) pause(); else playTrack(S.play, S.offset);
-  }
-  function seek(d){
-    const t = S.play; if (!t) return;
-    const to = Math.min(Math.max(0, curTime() + d), t.dur);
-    if (S.playing) playTrack(t, to); else { S.offset = to; if (audio.dataset.k === t.key) setTime(to); drawAll(); }
-  }
-  function refreshPlaying(){
-    if (S.album) S.album.tracks.forEach(t => t.li && t.li.classList.toggle('playing', t === S.play));
-    updateBar();
-  }
-  function updateBar(){
-    const t = S.play;
-    const show = !!t && S.view !== 'loading' && S.view !== 'pick';
-    if (document.body.classList.contains('has-bar') !== show) document.body.classList.toggle('has-bar', show);
-    if (!show){ $('bar').hidden = true; return; }
-    $('bar').hidden = false;
-    $('barTitle').textContent = t.no + '. ' + t.title;
-    $('now').textContent = fmt(curTime());
-    $('total').textContent = fmt(t.dur);
-    $('barWhere').textContent = ', ' + t.album.artist.name + ', ' + t.album.name;
-    const bc = $('barCover');
-    if (t.album.coverUrl){ if (bc.getAttribute('src') !== t.album.coverUrl) bc.src = t.album.coverUrl; bc.hidden = false; } else bc.hidden = true;
-    icon.setAttribute('d', S.playing ? 'M6 4.5h4v15H6zM14 4.5h4v15h-4z' : 'M7 4.5v15l13-7.5z');
-    $('play').setAttribute('aria-label', S.playing ? 'Pause' : 'Play');
-  }
-  function drawAll(){
-    if (S.view === 'overview') S.albums.forEach(drawCell);
-    else if (S.view === 'album' && S.album){ $('albumRamp').style.background = rampCss(S.album.stops); $('albumBands').innerHTML = bandLegendHtml(S.album); S.album.tracks.forEach(drawTile); }
-    else if (S.view === 'song') drawSong();
-    updateBar();
-  }
-  // Only one animation loop may run; starting playback again just keeps the existing loop going
-  let loopRunning = false;
-  function loop(){
-    if (loopRunning) return;
-    loopRunning = true;
-    requestAnimationFrame(tick);
-  }
-  function tick(){
-    if (S.view === 'overview' && S.play) drawCell(S.play.album);
-    else if (S.view === 'album' && S.play) drawTile(S.play);
-    else if (S.view === 'song') drawSong();
-    updateBar();
-    if (S.playing) requestAnimationFrame(tick); else loopRunning = false;
-  }
-
-  // ---------- Events ----------
-  $('loadAll').addEventListener('click', () => S.albums.forEach(queueAlbum));
-  $('albumBack').addEventListener('click', backToOverview);
-  $('albumArtist').addEventListener('click', () => { const al = S.album; backToOverview(); focusArtist(al.artist); });
-  $('albumArtistBtn').addEventListener('click', () => { const al = S.album; backToOverview(); focusArtist(S.focus ? null : al.artist); });
-  window.addEventListener('hashchange', () => { if (S.artists.length) focusArtist(artistFromHash(), true); });
-  $('songBack').addEventListener('click', backToAlbum);
-  $('songHome').addEventListener('click', () => { resetMicro(); backToOverview(); });
-  $('microX').addEventListener('click', closeMicro);
-  $('microMag').addEventListener('click', () => setLens(!S.lensOn));
-  const refs = $('refs');
-  document.querySelectorAll('.refs-open').forEach(b => b.addEventListener('click', () => refs.showModal()));
-  // Album covers enlarge when clicked
-  const lightbox = $('lightbox'), lightImg = $('lightImg');
-  // The cover grows out of the one that was clicked and shrinks back into it when closed
-  let coverFrom = null, coverAnim = null, coverClosing = false;
-  const visibleRect = el => { if (!el || !el.isConnected) return null; const r = el.getBoundingClientRect(); return r.width && r.height && r.bottom > 0 && r.top < innerHeight ? r : null; };
-  // the transform that puts the big cover exactly over a small one
-  function overRect(r){
-    const b = lightImg.getBoundingClientRect();
-    return 'translate(' + (r.left - b.left) + 'px,' + (r.top - b.top) + 'px) scale(' + (r.width / b.width) + ',' + (r.height / b.height) + ')';
-  }
-  let coverToken = 0;
-  async function openCover(src, label, fromEl){
-    if (!src || lightbox.open) return;
-    const tok = ++coverToken;
-    hideTip(); coverFrom = fromEl || null; coverClosing = false;
-    if (coverAnim) coverAnim.cancel();
-    lightImg.alt = label || 'Album cover';
-    if (lightImg.getAttribute('src') !== src) lightImg.src = src;
-    // decode the full-size picture before anything moves, so the first frames never stall
-    try { await lightImg.decode(); } catch (e){}
-    if (tok !== coverToken) return;
-    lightbox.showModal();
-    const r = visibleRect(coverFrom);
-    if (r && !reducedMotion() && lightImg.animate){
-      coverAnim = lightImg.animate([{ transform: overRect(r) }, { transform:'none' }],
-        { duration:320, easing:'cubic-bezier(.2,.7,.2,1)' });
-    }
-  }
-  function closeCover(){
-    if (!lightbox.open || coverClosing) return;
-    const r = visibleRect(coverFrom);
-    if (!r || reducedMotion() || !lightImg.animate){ lightbox.close(); return; }
-    coverClosing = true;
-    if (coverAnim) coverAnim.cancel();
-    coverAnim = lightImg.animate([{ transform:'none' }, { transform: overRect(r) }],
-      { duration:280, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
-    try { lightbox.animate([{ opacity:1 }, { opacity:0 }], { duration:280, easing:'ease', pseudoElement:'::backdrop', fill:'forwards' }); } catch (e){}
-    coverAnim.onfinish = () => { lightbox.close(); coverAnim.cancel(); coverAnim = null; coverClosing = false; lightbox.getAnimations({ subtree:true }).forEach(a => a.cancel()); };
-  }
-  lightbox.addEventListener('click', closeCover);
-  lightbox.addEventListener('cancel', e => { e.preventDefault(); closeCover(); });   // Esc
-  function zoomable(img, label){
-    img.classList.add('zoomable'); img.tabIndex = 0; img.setAttribute('role', 'button');
-    img.addEventListener('click', e => { e.stopPropagation(); openCover(img.currentSrc || img.src, label(), img); });
-    img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); openCover(img.currentSrc || img.src, label(), img); } });
-  }
-  zoomable($('albumCover'), () => S.album ? S.album.name + ' cover' : '');
-  zoomable($('songCover'), () => S.song ? S.song.album.name + ' cover' : '');
-  zoomable($('barCover'), () => S.play ? S.play.album.name + ' cover' : '');
-  const howto = $('howto');
-  $('howtoOpen').addEventListener('click', () => howto.showModal());
-  $('howtoClose').addEventListener('click', () => howto.close());
-  howto.addEventListener('click', e => { if (e.target === howto) howto.close(); });
-  $('refsClose').addEventListener('click', () => refs.close());
-  refs.addEventListener('click', e => { if (e.target === refs) refs.close(); });   // click outside the box closes it
-  $('play').addEventListener('click', toggle);
-  $('forgetOv').addEventListener('click', async () => { await cacheClear(); $('forgetOv').textContent = 'Saved analysis cleared'; });
-  $('forget').addEventListener('click', async () => { await cacheClear(); $('forget').textContent = 'Saved analysis cleared'; });
-
-  cv.addEventListener('pointerdown', tapper(
-    e => {
-      const h = songHit(e); if (!h) return;
-      if (nearPlayhead(h.f, h.r, phSong())) playheadClick();
-      else if (inWaveZone(S.layout.G, h.r)) openWave('song');
-      else playTrack(S.song, h.at);
-    },
-    e => openMicro(e)
-  ));
-  cv.addEventListener('pointermove', e => {
-    if (!S.layout || e.pointerType === 'touch') return;
-    const h = songHit(e); S.hover = h ? h.f : null;
-    const ph = phSong();
-    S.songRaw = h ? { f: h.f, r: h.r } : null;
-    S.phHot = !!(h && nearPlayhead(h.f, h.r, ph));
-    S.waveHot = !!(h && !S.phHot && inWaveZone(S.layout.G, h.r));
-    cv.style.cursor = S.phHot ? 'pointer' : S.waveHot ? 'zoom-in' : '';
-    if (S.waveHot){ S.hover = null; S.hoverR = null; showTip(e, 'Waveforms · click to enlarge', 'low, mid and high bands over the whole song'); if (!S.playing) drawSong(); return; }
-    if (S.phHot){ S.hover = ph; S.hoverR = null; phTip(e, 'double-click for its 20-second close-up'); if (!S.playing) drawSong(); return; }
-    const ro = h && readout(S.layout.G, h.r, S.song.fmax);
-    S.hoverR = ro ? ro.r : null;
-    if (h) ro ? showTip(e, fmt(h.at) + '  ·  ' + ro.text, ro.sub) : showTip(e, fmt(h.at)); else hideTip();
-    if (!S.playing) drawSong();
-  });
-  cv.addEventListener('pointerleave', () => { S.hover = null; S.hoverR = null; S.songRaw = null; S.phHot = false; S.waveHot = false; cv.style.cursor = ''; hideTip(); if (!S.playing) drawSong(); });
-  const microTime = e => {
-    if (!S.micro || !S.mlayout) return null;
-    const G = S.mlayout.G, p = polarAt(e, mcv, G);
-    if (p.f > ARC || p.r < G.rb - G.A - 6 || p.r > G.R1 + 10) return null;
-    const tt = S.micro.center - WIN/2 + p.f/ARC*WIN;
-    return tt >= 0 && tt <= S.micro.t.dur ? tt : null;
-  };
-  mcv.addEventListener('pointerdown', e => {
-    const tt = microTime(e); if (tt === null) return;
-    const p = polarAt(e, mcv, S.mlayout.G);
-    if (nearPlayhead(p.f, p.r, phMicro())) playheadClick();
-    else if (inWaveZone(S.mlayout.G, p.r)) openWave('micro');
-    else playTrack(S.micro.t, tt);
-  });
-  // The close-up keeps moving under a still pointer while the song plays, so its readout is
-  // worked out again on every frame from the last pointer position, not only when the mouse moves
-  function microTip(){
-    const pt = S.mhoverPt;
-    if (!pt || !S.micro || !S.mlayout || !S.microOpen){ return; }
-    const tt = microTime(pt), pp = polarAt(pt, mcv, S.mlayout.G);
-    S.mphHot = !!(tt !== null && nearPlayhead(pp.f, pp.r, phMicro()));
-    S.mwaveHot = !!(tt !== null && !S.mphHot && inWaveZone(S.mlayout.G, pp.r));
-    mcv.style.cursor = S.lensOn ? '' : S.mphHot ? 'pointer' : S.mwaveHot ? 'zoom-in' : '';
-    if (S.mwaveHot){ S.mhoverR = null; showTip(S.lensOn ? { clientX: pt.clientX + LENS/2 - 8, clientY: pt.clientY + LENS/2 - 8 } : pt, 'Waveforms · click to enlarge', 'low, mid and high bands over these 20 seconds'); return; }
-    if (S.mphHot){ S.mhoverR = null; phTip(S.lensOn ? { clientX: pt.clientX + LENS/2 - 8, clientY: pt.clientY + LENS/2 - 8 } : pt, 'click keeps playing from here'); return; }
-    const ro = tt !== null && readout(S.mlayout.G, pp.r, S.micro.fmax);
-    S.mhoverR = ro ? ro.r : null;
-    const at = tt !== null ? fmt(tt) + '.' + (Math.floor(tt*10) % 10) : '';
-    const tpt = S.lensOn ? { clientX: pt.clientX + LENS/2 - 8, clientY: pt.clientY + LENS/2 - 8 } : pt;   // clear of the lens
-    if (tt !== null) ro ? showTip(tpt, at + '  ·  ' + ro.text, ro.sub) : showTip(tpt, at); else hideTip();
-  }
-  mcv.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    S.mhoverPt = { clientX: e.clientX, clientY: e.clientY };
-    microTip();
-    if (!S.playing) drawSong();
-  });
-  mcv.addEventListener('pointerleave', () => { S.mhoverPt = null; S.mhoverR = null; S.mphHot = false; S.mwaveHot = false; mcv.style.cursor = ''; hideTip(); lensEl.hidden = true; if (!S.playing) drawSong(); });
-  plot.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); toggle(); } });
-
-  document.addEventListener('keydown', e => {
-    const inControl = e.target.closest && e.target.closest('input, button, textarea, select');
-    if (refs.open || howto.open || lightbox.open || waveBox.open) return;   // the references box handles its own keys
-    if (e.key === 'Escape'){
-      if (S.view === 'song'){ e.preventDefault(); if (S.microOpen) closeMicro(); else backToAlbum(); return; }
-      if (S.view === 'album'){ e.preventDefault(); backToOverview(); return; }
-      if (S.view === 'overview' && S.focus){ e.preventDefault(); focusArtist(null); return; }
-    }
-    if (S.view === 'overview' && !(e.target.closest && e.target.closest('input, textarea, select')) && !e.metaKey && !e.ctrlKey && !e.altKey){
-      if (e.key === '0'){ e.preventDefault(); focusArtist(null); return; }
-      const n = parseInt(e.key, 10);
-      if (n >= 1 && n <= S.artists.length){ e.preventDefault(); focusArtist(S.artists[n-1]); return; }
-    }
-    if (S.view === 'song' && S.microOpen && (e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey){ e.preventDefault(); setLens(!S.lensOn); return; }
-    if (inControl || !['overview','album','song'].includes(S.view)) return;
-    if (e.key === ' '){ e.preventDefault(); toggle(); }
-    else if (e.key === 'ArrowRight'){ e.preventDefault(); seek(5); }
-    else if (e.key === 'ArrowLeft'){ e.preventDefault(); seek(-5); }
-  });
-
-  // Choosing the folder by hand
-  $('dirIn').addEventListener('change', e => {
-    const files = [...e.target.files].map(f => {
-      const parts = (f.webkitRelativePath || f.name).split('/');
-      return { rel: parts.slice(1).join('/'), src: f, key: 'file|' + (f.webkitRelativePath || f.name) + '|' + f.size + '|' + f.lastModified };
-    });
-    start(files);
-  });
-  const drop = $('drop');
-  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
-  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
-  drop.addEventListener('drop', async e => {
-    const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
-    const out = [];
-    // Walk with full relative paths, then drop the top folder (the music folder itself)
-    async function walkFull(entry, prefix){
-      if (entry.isFile){
-        const f = await new Promise((res, rej) => entry.file(res, rej));
-        out.push({ full: prefix + f.name, f });
-      } else if (entry.isDirectory){
-        const reader = entry.createReader(); let batch;
-        do { batch = await new Promise((res, rej) => reader.readEntries(res, rej)); for (const x of batch) await walkFull(x, prefix + entry.name + '/'); } while (batch.length);
-      }
-    }
-    for (const en of entries) await walkFull(en, '');
-    start(out.map(o => { const parts = o.full.split('/'); return { rel: parts.slice(1).join('/'), src: o.f, key: 'file|' + o.full + '|' + o.f.size + '|' + o.f.lastModified }; }));
-  });
-
-  let rt;
-  new ResizeObserver(() => {
-    clearTimeout(rt);
-    rt = setTimeout(() => {
-      if (S.view === 'overview') sizeCells(); else if (S.view === 'album') sizeTiles(); else if (S.view === 'song') sizeSong();
-    }, 60);
-  }).observe(document.querySelector('main'));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
-
-  // ---------- Start ----------
-  (async () => {
-    const files = await discover();
-    if (files) start(files);
-    else showView('pick');
   })();
-})();
 </script>
 </body>
 </html>
