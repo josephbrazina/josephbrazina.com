@@ -54,13 +54,12 @@
 
   /* WORK */
   .work { padding-bottom: clamp(72px, 10vw, 128px); }
-  .work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 3.5vw, 48px); row-gap: clamp(64px, 8vw, 112px); }
+  /* Three equal tiles per row, so several projects are on screen at once */
+  .work-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(20px, 2.4vw, 32px); row-gap: clamp(40px, 5vw, 64px); }
   .piece { position: relative; }
-  .piece-wide { grid-column: 1 / -1; }
 
   /* The plate: same mat color for every project, whatever the image */
-  .plate { background: var(--mat); padding: var(--plate-pad); display: flex; align-items: center; justify-content: center; transition: background-color .2s ease; }
-  .piece:not(.piece-wide) .plate { aspect-ratio: 3 / 2; }
+  .plate { background: var(--mat); padding: clamp(12px, 1.6vw, 22px); display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; transition: background-color .2s ease; }
   .piece:hover .plate { background: var(--mat-hover); }
 
   /* A row of images that share one height: each item grows by its own aspect ratio */
@@ -68,23 +67,23 @@
   .hang > * { flex: var(--a) 1 0%; min-width: 0; }
   .hang .frame { aspect-ratio: var(--a); width: 100%; overflow: hidden; background: #fff; }
   .hang .frame img, .hang .frame video { width: 100%; height: 100%; object-fit: cover; }
-  .hang figcaption { margin-top: 10px; font-size: 0.8125rem; line-height: 1.35; color: var(--ink-3); }
+  .hang figcaption { margin-top: 6px; font-size: 0.75rem; line-height: 1.35; color: var(--ink-3); }
 
   /* Mental rotation figures: a 2 × 2 set of white tiles */
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); height: 100%; aspect-ratio: 1; }
   .tiles img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 8%; }
 
   /* The wall label under each plate */
-  .label { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; margin-top: 20px; }
-  .label h3 { grid-column: 1 / -1; font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); }
+  .label { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; margin-top: 14px; }
+  .label h3 { grid-column: 1 / -1; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); }
   .label h3 a { text-decoration: none; }
   .label h3 a::after { content: ""; position: absolute; inset: 0; }          /* whole piece is one link */
   .label h3 a:focus-visible { outline: none; }
   .label h3 a:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 6px; }
   .piece:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .label .desc { grid-column: 1 / -1; margin-top: 8px; max-width: 68ch; }
-  .label .credit { margin-top: 12px; font-size: 0.875rem; color: var(--ink-3); }
-  .label .open { margin-top: 12px; font-size: 0.875rem; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; white-space: nowrap; }
+  .label .desc { grid-column: 1 / -1; margin-top: 6px; font-size: 0.9375rem; line-height: 1.5; }
+  .label .credit { margin-top: 10px; font-size: 0.8125rem; color: var(--ink-3); }
+  .label .open { margin-top: 10px; font-size: 0.8125rem; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; white-space: nowrap; }
 
   /* SECTIONS after the work */
   .room { border-top: 1px solid var(--rule); padding: clamp(56px, 8vw, 96px) 0; }
@@ -129,10 +128,15 @@
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 22px; }
 
   /* RESPONSIVE */
+  @media (max-width: 1060px) {
+    .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 860px) {
-    .work-grid { grid-template-columns: minmax(0, 1fr); }
     .cv li { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
     .about-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .work-grid { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 560px) {
     .site-nav .site-name { font-size: 0.9375rem; }
@@ -183,10 +187,10 @@
     <h2 id="work-heading" class="visually-hidden">Selected work</h2>
     <div class="work-grid">
 
-      <!-- ATC: featured, full width. The three frames are a sequence, so each gets its stage. -->
-      <article class="piece piece-wide">
+      <!-- ATC -->
+      <article class="piece">
         <div class="plate">
-          <div class="hang" style="max-width: calc(440px * 2.38 + var(--gap) * 2)">
+          <div class="hang">
             <figure style="--a: 0.793">
               <div class="frame"><img src="images/home-atc-thumb-201350.jpg" alt="Conflict shape at stage 1, a faint yellow hint" width="536" height="676"/></div>
               <figcaption>Stage 1: faint yellow hint</figcaption>
@@ -209,18 +213,18 @@
         </div>
       </article>
 
-      <!-- Albums as Sound: full width so the three irises read at a useful size -->
-      <article class="piece piece-wide">
+      <!-- Albums as Sound -->
+      <article class="piece">
         <div class="plate">
-          <div class="hang" style="max-width: calc(380px * 3 + var(--gap) * 2)">
-            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-iris-1.jpg" alt="Irisgram of Nujabes’ Metaphorical Music" width="516" height="516"/></div>
-            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-iris-2.jpg" alt="Irisgram of Nujabes’ Modal Soul" width="516" height="516"/></div>
-            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-iris-3.jpg" alt="Irisgram of Nujabes’ Luv(sic) Hexalogy" width="516" height="516"/></div>
+          <div class="hang">
+            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-1.jpg" alt="Irisgram of Pink Floyd’s The Dark Side of the Moon, with its album oscillogram at the centre" width="600" height="600"/></div>
+            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-2.jpg" alt="Irisgram of Pink Floyd’s Wish You Were Here, with a live oscilloscope waveform at the centre" width="600" height="600"/></div>
+            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-3.jpg" alt="Irisgram of Pink Floyd’s Animals, with its album oscillogram at the centre" width="600" height="600"/></div>
           </div>
         </div>
         <div class="label">
           <h3><a href="casestudy_albums.html">Albums as Sound: Visualizing Music with Tufte’s Principles</a></h3>
-          <p class="desc">An interactive visualization of fifteen albums from five of my favorite artists, each drawn as a circular spectrogram in its cover’s colors. Eight of Tufte’s principles guide the design, from a small-multiples overview down to a 20-second close-up of one song. Initial design, with class feedback next.</p>
+          <p class="desc">An interactive visualization of fifteen albums drawn as irisgrams, circular spectrograms in each cover’s colors, with a live oscilloscope at the centre. Refined over three iterations with Tufte’s principles, it zooms from all fifteen albums down to the last 10 ms of one song as you listen.</p>
           <p class="credit">Human Factors of Visual Display Systems, Fall 2026</p>
           <span class="open" aria-hidden="true">View case study</span>
         </div>
@@ -270,12 +274,12 @@
         </div>
       </article>
 
-      <!-- Information visualization: full width so all three redesigns read at a useful size -->
-      <article class="piece piece-wide">
+      <!-- Information visualization -->
+      <article class="piece">
         <div class="plate">
           <!-- Same three final Tableau dashboards as the top of the case study; local images are the fallback.
                object-fit: contain so nothing is cropped if a fallback image has a different shape. -->
-          <div class="hang" style="max-width: calc(300px * 4.471 + var(--gap) * 2)">
+          <div class="hang">
             <div class="frame" style="--a: 1.364"><img src="https://public.tableau.com/views/EmploymentratesofpeoplewithdisabilitiesvsthetotalpopulationintheEU2024/Dashboard1.png?:display_static_image=y&amp;:showVizHome=no" alt="Final dumbbell chart redesign, full dashboard" width="1099" height="806" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-02-dumbbell-chart-redesign.jpg'"/></div>
             <div class="frame" style="--a: 1.674"><img src="https://public.tableau.com/views/MediaUseSocialPlatformsandEngagementTypesAcrossAgeGroupsEU2025/Bubbledashboard.png?:display_static_image=y&amp;:showVizHome=no" alt="Final bubble matrix redesign, full dashboard" width="1299" height="776" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-03-bubble-matrix-redesign.jpg'"/></div>
             <div class="frame" style="--a: 1.433"><img src="https://public.tableau.com/views/SummertourismconcentrationacrossEuropesNUTS2regions2023/DashboardMapdotplot.png?:display_static_image=y&amp;:showVizHome=no" alt="Final choropleth map and dot plot redesign, full dashboard" width="1399" height="976" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-04-choropleth-map-redesign.jpg'"/></div>
