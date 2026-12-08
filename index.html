@@ -69,6 +69,13 @@
   .hang .frame img, .hang .frame video { width: 100%; height: 100%; object-fit: cover; }
   .hang figcaption { margin-top: 6px; font-size: 0.75rem; line-height: 1.35; color: var(--ink-3); }
 
+  /* Three images arranged to match the 3:2 mat: one large on the left, two stacked on the right */
+  .mosaic { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--gap); height: 100%; aspect-ratio: 3 / 2; max-width: 100%; }
+  .mosaic .frame { background: #fff; overflow: hidden; min-height: 0; }
+  .mosaic .frame:first-child { grid-row: 1 / span 2; }
+  .mosaic img { width: 100%; height: 100%; object-fit: cover; }
+  .plate > * { max-height: 100%; }
+
   /* Mental rotation figures: a 2 × 2 set of white tiles */
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); height: 100%; aspect-ratio: 1; }
   .tiles img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 8%; }
@@ -97,6 +104,8 @@
   .cv h3 { font-size: 1.125rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
   .cv .where { font-size: 0.9375rem; color: var(--ink-3); margin-top: 4px; }
   .cv .methods { font-size: 0.875rem; color: var(--ink-3); margin-top: 10px; }
+  .cv-link { display: inline-block; margin-top: 14px; padding: 6px 14px; font-size: 0.8125rem; font-weight: 500; color: var(--ink); text-decoration: none; border: 1px solid var(--ink); transition: background-color .2s, color .2s; }
+  .cv-link:hover { background: var(--ink); color: var(--wall); }
 
   /* ABOUT */
   .about-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(32px, 6vw, 96px); row-gap: 48px; }
@@ -216,10 +225,10 @@
       <!-- Albums as Sound -->
       <article class="piece">
         <div class="plate">
-          <div class="hang">
-            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-1.jpg" alt="Irisgram of Pink Floyd’s The Dark Side of the Moon, with its album oscillogram at the centre" width="600" height="600"/></div>
-            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-2.jpg" alt="Irisgram of Pink Floyd’s Wish You Were Here, with a live oscilloscope waveform at the centre" width="600" height="600"/></div>
-            <div class="frame" style="--a: 1"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-3.jpg" alt="Irisgram of Pink Floyd’s Animals, with its album oscillogram at the centre" width="600" height="600"/></div>
+          <div class="mosaic">
+            <div class="frame"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-1.jpg" alt="Irisgram of Pink Floyd’s The Dark Side of the Moon, with its album oscillogram at the centre" width="600" height="600"/></div>
+            <div class="frame"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-2.jpg" alt="Irisgram of Pink Floyd’s Wish You Were Here, with a live oscilloscope waveform at the centre" width="600" height="600"/></div>
+            <div class="frame"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-3.jpg" alt="Irisgram of Pink Floyd’s Animals, with its album oscillogram at the centre" width="600" height="600"/></div>
           </div>
         </div>
         <div class="label">
@@ -258,12 +267,6 @@
                 <source src="videos/home-06-traffic-signal-clip.mp4" type="video/mp4"/>
               </video>
             </div>
-            <div class="frame" style="--a: 1.779">
-              <video autoplay loop muted playsinline preload="auto" aria-label="Second traffic signal stimulus clip">
-                <source src="videos/home-07-traffic-signal-clip.webm" type="video/webm"/>
-                <source src="videos/home-08-traffic-signal-clip.mp4" type="video/mp4"/>
-              </video>
-            </div>
           </div>
         </div>
         <div class="label">
@@ -277,12 +280,10 @@
       <!-- Information visualization -->
       <article class="piece">
         <div class="plate">
-          <!-- Same three final Tableau dashboards as the top of the case study; local images are the fallback.
+          <!-- The first final Tableau dashboard from the case study; the local image is the fallback.
                object-fit: contain so nothing is cropped if a fallback image has a different shape. -->
-          <div class="hang">
-            <div class="frame" style="--a: 1.364"><img src="https://public.tableau.com/views/EmploymentratesofpeoplewithdisabilitiesvsthetotalpopulationintheEU2024/Dashboard1.png?:display_static_image=y&amp;:showVizHome=no" alt="Final dumbbell chart redesign, full dashboard" width="1099" height="806" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-02-dumbbell-chart-redesign.jpg'"/></div>
-            <div class="frame" style="--a: 1.674"><img src="https://public.tableau.com/views/MediaUseSocialPlatformsandEngagementTypesAcrossAgeGroupsEU2025/Bubbledashboard.png?:display_static_image=y&amp;:showVizHome=no" alt="Final bubble matrix redesign, full dashboard" width="1299" height="776" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-03-bubble-matrix-redesign.jpg'"/></div>
-            <div class="frame" style="--a: 1.433"><img src="https://public.tableau.com/views/SummertourismconcentrationacrossEuropesNUTS2regions2023/DashboardMapdotplot.png?:display_static_image=y&amp;:showVizHome=no" alt="Final choropleth map and dot plot redesign, full dashboard" width="1399" height="976" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-04-choropleth-map-redesign.jpg'"/></div>
+          <div class="hang" style="height: 100%; justify-content: center">
+            <div class="frame" style="--a: 1.364; flex: none; height: 100%; width: auto"><img src="https://public.tableau.com/views/EmploymentratesofpeoplewithdisabilitiesvsthetotalpopulationintheEU2024/Dashboard1.png?:display_static_image=y&amp;:showVizHome=no" alt="Final dumbbell chart redesign, full dashboard" width="1099" height="806" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-02-dumbbell-chart-redesign.jpg'"/></div>
           </div>
         </div>
         <div class="label">
@@ -304,6 +305,21 @@
           <h3><a href="casestudy_carfax.html">Mobile App Usability Evaluation</a></h3>
           <p class="desc">A hierarchical task analysis and heuristic evaluation of a mobile app’s task flows, with the pain points translated into Figma redesign mockups.</p>
           <p class="credit">Self-directed project, Fall 2026</p>
+          <span class="open" aria-hidden="true">View case study</span>
+        </div>
+      </article>
+
+      <!-- Sleep study -->
+      <article class="piece">
+        <div class="plate">
+          <div class="hang">
+            <div class="frame" style="--a: 1.676"><img loading="lazy" decoding="async" src="images/sleep-fig2-mediation.jpg" alt="Mediation model linking poor sleep quality to GPA through anxiety and depression" width="2036" height="1215" style="object-fit: contain"/></div>
+          </div>
+        </div>
+        <div class="label">
+          <h3><a href="casestudy_sleep.html">Sleep, Mental Health, and Academic Performance</a></h3>
+          <p class="desc">An IRB-approved study I ran as Principal Investigator. A parallel mediation model showed poor sleep relates to lower GPA through depression, while an opposite path through anxiety masks the link.</p>
+          <p class="credit">Human Development Lab, JMU, 2025–2026</p>
           <span class="open" aria-hidden="true">View case study</span>
         </div>
       </article>
@@ -351,6 +367,7 @@
         <div>
           <p>Designed and ran an IRB-approved study with 200+ participants while serving as Principal Investigator. Deployed three Qualtrics instruments and conducted a full statistical analysis in SPSS examining how sleep and mental health jointly predict cognitive performance. Presented findings at both the 2025 and 2026 JMU Psychology Symposium.</p>
           <p class="methods">IRB protocol, Qualtrics, SPSS, regression, symposium presenter</p>
+          <a class="cv-link" href="casestudy_sleep.html">View study</a>
         </div>
       </li>
       <li>
