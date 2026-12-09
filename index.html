@@ -76,6 +76,9 @@
   .mosaic img { width: 100%; height: 100%; object-fit: cover; }
   .plate > * { max-height: 100%; }
 
+  /* Every tile shows one cover image that fills the 3:2 mat, so all tiles read at the same size */
+  .plate .cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .plate:has(> .cover) { padding: 0; overflow: hidden; }
   /* Mental rotation figures: a 2 × 2 set of white tiles */
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); height: 100%; aspect-ratio: 1; }
   .tiles img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 8%; }
@@ -199,20 +202,7 @@
       <!-- ATC -->
       <article class="piece">
         <div class="plate">
-          <div class="hang">
-            <figure style="--a: 0.793">
-              <div class="frame"><img src="images/home-atc-thumb-201350.jpg" alt="Conflict shape at stage 1, a faint yellow hint" width="536" height="676"/></div>
-              <figcaption>Stage 1: faint yellow hint</figcaption>
-            </figure>
-            <figure style="--a: 0.793">
-              <div class="frame"><img loading="lazy" decoding="async" src="images/home-atc-thumb-201550.jpg" alt="Conflict shape at stage 3, orange" width="536" height="676"/></div>
-              <figcaption>Stage 3: orange caution</figcaption>
-            </figure>
-            <figure style="--a: 0.793">
-              <div class="frame"><img loading="lazy" decoding="async" src="images/home-atc-thumb-201750.jpg" alt="Conflict shape at stage 4, solid red" width="536" height="676"/></div>
-              <figcaption>Stage 4: solid red warning</figcaption>
-            </figure>
-          </div>
+          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-atc.jpg" alt="Radar scope with a red conflict shape forming between two converging aircraft" width="1200" height="800"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_atc.html">Configural Conflict Display for Air Traffic Control</a></h3>
@@ -225,9 +215,7 @@
       <!-- DFMEA -->
       <article class="piece">
         <div class="plate">
-          <div class="hang">
-            <div class="frame" style="--a: 1.382; background: transparent"><img loading="lazy" decoding="async" src="images/home-dfmea-thumb.jpg" alt="The A320 Flight Control Unit, above a redesign that shows units beside each value with track and flight path angle values in cyan" width="1120" height="810" style="object-fit: contain"/></div>
-          </div>
+          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-dfmea.jpg" alt="Redesigned A320 Flight Control Unit with lit rings around the managed knobs" width="1200" height="800"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_dfmea.html">Design FMEA of the Airbus A320 Flight Control Unit</a></h3>
@@ -240,9 +228,7 @@
       <!-- Sleep study -->
       <article class="piece">
         <div class="plate">
-          <div class="hang">
-            <div class="frame" style="--a: 1.676"><img loading="lazy" decoding="async" src="images/sleep-fig2-mediation.jpg" alt="Mediation model linking poor sleep quality to GPA through anxiety and depression" width="2036" height="1215" style="object-fit: contain"/></div>
-          </div>
+          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-sleep.jpg" alt="Mediation model linking poor sleep quality to GPA through anxiety and depression" width="1200" height="800"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_sleep.html">Sleep, Mental Health, and Academic Performance</a></h3>
@@ -255,9 +241,7 @@
       <!-- Switch 2 -->
       <article class="piece">
         <div class="plate">
-          <div class="hang">
-            <div class="frame" style="--a: 1.782"><img loading="lazy" decoding="async" src="images/home-09-redesigned-nintendo-switch-2-home-screen.jpg" alt="Redesigned Nintendo Switch 2 home screen with the Mario theme" width="900" height="505"/></div>
-          </div>
+          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-switch2.jpg" alt="Redesigned Nintendo Switch 2 home screen with the Mario theme" width="1200" height="800"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_switch2.html">Nintendo Switch 2 UI Usability Test &amp; Figma Prototypes</a></h3>
@@ -270,9 +254,7 @@
       <!-- CTA -->
       <article class="piece">
         <div class="plate">
-          <div class="hang">
-            <div class="frame" style="--a: 1.701"><img loading="lazy" decoding="async" src="images/cta-01-task-flow-diagrams.jpg" alt="Task flow diagrams from the cognitive task analysis" width="2000" height="1176" style="object-fit: contain"/></div>
-          </div>
+          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-cta.jpg" alt="Task flow from the cognitive task analysis, with problems marked" width="1200" height="800"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_cta.html">Cognitive Task Analysis of an AI Assistant</a></h3>
@@ -285,12 +267,7 @@
       <!-- MRT -->
       <article class="piece">
         <div class="plate">
-          <div class="tiles">
-            <img loading="lazy" decoding="async" src="images/mrt-figure-g0.jpg" alt="Mental rotation figure G0"/>
-            <img loading="lazy" decoding="async" src="images/mrt-figure-g0-mirrored.jpg" alt="Mirrored variant of figure G0"/>
-            <img loading="lazy" decoding="async" src="images/mrt-figure-8a1.jpg" alt="Mental rotation figure 8A1"/>
-            <img loading="lazy" decoding="async" src="images/mrt-figure-8a1-mirrored.jpg" alt="Mirrored variant of figure 8A1"/>
-          </div>
+          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-mrt.jpg" alt="A mental rotation figure beside its mirror image" width="1200" height="800"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_mrt.html">Multiple Resource Theory Dual-Task Experiment</a></h3>
@@ -303,11 +280,7 @@
       <!-- Albums as Sound -->
       <article class="piece">
         <div class="plate">
-          <div class="mosaic">
-            <div class="frame"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-1.jpg" alt="Irisgram of Pink Floyd’s The Dark Side of the Moon, with its album oscillogram at the centre" width="600" height="600"/></div>
-            <div class="frame"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-2.jpg" alt="Irisgram of Pink Floyd’s Wish You Were Here, with a live oscilloscope waveform at the centre" width="600" height="600"/></div>
-            <div class="frame"><img loading="lazy" decoding="async" src="images/home-albums-final-iris-3.jpg" alt="Irisgram of Pink Floyd’s Animals, with its album oscillogram at the centre" width="600" height="600"/></div>
-          </div>
+          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-albums.jpg" alt="Grid of album irisgrams, circular spectrograms in each cover’s colors" width="1200" height="800"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_albums.html">Albums as Sound: Visualizing Music with Tufte’s Principles</a></h3>
@@ -320,14 +293,10 @@
       <!-- SDT -->
       <article class="piece">
         <div class="plate">
-          <div class="hang">
-            <div class="frame" style="--a: 1.779">
-              <video autoplay loop muted playsinline preload="auto" aria-label="Traffic signal stimulus clip">
+          <video class="cover" autoplay loop muted playsinline preload="auto" aria-label="Traffic signal stimulus clip">
                 <source src="videos/home-05-traffic-signal-clip.webm" type="video/webm"/>
                 <source src="videos/home-06-traffic-signal-clip.mp4" type="video/mp4"/>
               </video>
-            </div>
-          </div>
         </div>
         <div class="label">
           <h3><a href="casestudy_sdt.html">Traffic Signal Detection Experiment</a></h3>
@@ -340,11 +309,7 @@
       <!-- Information visualization -->
       <article class="piece">
         <div class="plate">
-          <!-- The final map dashboard from the case study; the local image is the fallback.
-               object-fit: contain so nothing is cropped if a fallback image has a different shape. -->
-          <div class="hang" style="height: 100%; justify-content: center">
-            <div class="frame" style="--a: 1.433; flex: none; height: 100%; width: auto"><img src="https://public.tableau.com/views/SummertourismconcentrationacrossEuropesNUTS2regions2023/DashboardMapdotplot.png?:display_static_image=y&amp;:showVizHome=no" alt="Final choropleth map and dot plot redesign, full dashboard" width="1399" height="976" loading="lazy" decoding="async" style="object-fit: contain" onerror="this.onerror=null;this.src='images/home-04-choropleth-map-redesign.jpg'"/></div>
-          </div>
+          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-infoviz.jpg" alt="Final choropleth map linked to a dot plot of summer tourism by region" width="1200" height="800"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_infoviz.html">Information Visualization Redesign</a></h3>
@@ -357,9 +322,7 @@
       <!-- Mobile app evaluation -->
       <article class="piece">
         <div class="plate">
-          <div class="hang">
-            <div class="frame" style="--a: 2.043"><svg viewBox="0 0 960 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hierarchical task analysis: log a completed oil change" style="width:100%;height:100%;display:block" xmlns="http://www.w3.org/2000/svg"><defs><filter id="hs" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#000" flood-opacity=".10"/></filter></defs><g stroke="#c7c7cc" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M480 76 V98 M96 98 H864"/><path d="M96 98 V116"/><path d="M288 98 V116"/><path d="M480 98 V116"/><path d="M672 98 V116"/><path d="M864 98 V116"/><path d="M96 172 V420.0"/><path d="M288 172 V420.0"/><path d="M480 172 V292.0"/><path d="M672 172 V420.0"/></g><rect x="360" y="20" width="240" height="56" rx="16" fill="#1d1d1f" filter="url(#hs)"/><text x="480" text-anchor="middle" dominant-baseline="central" fill="#a1a1a6" style="font-family:var(--sans);font-size:11px;font-weight:600"><tspan x="480" y="39.0">OVERALL GOAL</tspan></text><text x="480" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:16px;font-weight:600"><tspan x="480" y="58.0">Log a completed oil change</tspan></text><rect x="12" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="96" y="144.0">Add Vehicle to App</tspan></text><rect x="20" y="200" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="96" y="219.9">Open app and</tspan><tspan x="96" y="236.1">tap “add car”</tspan></text><rect x="20" y="264" width="152" height="56" rx="12" fill="#fff4d1" stroke="#f0c14b" stroke-width="1.2" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="96" y="283.9">Enter VIN or</tspan><tspan x="96" y="300.1">license plate number</tspan></text><rect x="20" y="328" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="96" y="356.0">Enter state/province</tspan></text><rect x="20" y="392" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="96" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="96" y="420.0">Tap “search”</tspan></text><rect x="204" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="288" y="134.9">Verify and confirm</tspan><tspan x="288" y="153.1">vehicle details</tspan></text><rect x="212" y="200" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="288" y="219.9">Select “Yes this</tspan><tspan x="288" y="236.1">is my car”</tspan></text><rect x="212" y="264" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="288" y="292.0">Verify ZIP code</tspan></text><rect x="212" y="328" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="288" y="356.0">Verify total mileage</tspan></text><rect x="212" y="392" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="288" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="288" y="420.0">Verify yearly mileage</tspan></text><rect x="396" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="480" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="480" y="134.9">Navigate to service</tspan><tspan x="480" y="153.1">category</tspan></text><rect x="404" y="200" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="480" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="480" y="219.9">Navigate to</tspan><tspan x="480" y="236.1">“Oil Change”</tspan></text><rect x="404" y="264" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="480" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="480" y="283.9">Tap “Add</tspan><tspan x="480" y="300.1">Service Record”</tspan></text><rect x="588" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="672" y="134.9">Enter service</tspan><tspan x="672" y="153.1">record details</tspan></text><rect x="596" y="200" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="672" y="219.9">Select date of</tspan><tspan x="672" y="236.1">oil change</tspan></text><rect x="596" y="264" width="152" height="56" rx="12" fill="#fff4d1" stroke="#f0c14b" stroke-width="1.2" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="672" y="283.9">Select oil change</tspan><tspan x="672" y="300.1">location</tspan></text><rect x="596" y="328" width="152" height="56" rx="12" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.2" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="672" y="339.8">Enter odometer</tspan><tspan x="672" y="356.0">reading at time</tspan><tspan x="672" y="372.2">of service</tspan></text><rect x="596" y="392" width="152" height="56" rx="12" fill="#fff4d1" stroke="#f0c14b" stroke-width="1.2" filter="url(#hs)"/><text x="672" text-anchor="middle" dominant-baseline="central" fill="#1d1d1f" style="font-family:var(--sans);font-size:13px;font-weight:500"><tspan x="672" y="403.8">Select any other</tspan><tspan x="672" y="420.0">work done on car,</tspan><tspan x="672" y="436.2">if applicable</tspan></text><rect x="780" y="116" width="168" height="56" rx="14" fill="#0071e3" filter="url(#hs)"/><text x="864" text-anchor="middle" dominant-baseline="central" fill="#ffffff" style="font-family:var(--sans);font-size:14.5px;font-weight:600"><tspan x="864" y="144.0">Save service record</tspan></text></svg></div>
-          </div>
+          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-carfax.jpg" alt="Before and after screens of the service dropdown redesign" width="1200" height="800"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_carfax.html">Mobile App Usability Evaluation</a></h3>
