@@ -76,9 +76,13 @@
   .mosaic img { width: 100%; height: 100%; object-fit: cover; }
   .plate > * { max-height: 100%; }
 
-  /* Every tile shows one cover image that fills the 3:2 mat, so all tiles read at the same size */
-  .plate .cover { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .plate:has(> .cover) { padding: 0; overflow: hidden; }
+  /* Every tile shows its whole image at the full tile width: the mat takes the image's own shape, so nothing is cropped or shrunk */
+  .plate:has(> .full) { aspect-ratio: auto; display: block; padding: clamp(10px, 1.2vw, 16px); }
+  /* Two wide columns so every image is large enough to read */
+  .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plate .full { display: block; width: 100%; height: auto; }
+  .work-grid { align-items: start; }
+  @media (max-width: 620px) { .work-grid { grid-template-columns: minmax(0, 1fr); } }
   /* Mental rotation figures: a 2 × 2 set of white tiles */
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); height: 100%; aspect-ratio: 1; }
   .tiles img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 8%; }
@@ -202,7 +206,7 @@
       <!-- ATC -->
       <article class="piece">
         <div class="plate">
-          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-atc.jpg" alt="Radar scope with a red conflict shape forming between two converging aircraft" width="1200" height="800"/>
+          <img class="full" loading="lazy" decoding="async" src="images/atc-frame-201750.jpg" alt="Radar scope with a red conflict shape forming between two converging aircraft" width="2240" height="1600"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_atc.html">Configural Conflict Display for Air Traffic Control</a></h3>
@@ -215,7 +219,7 @@
       <!-- DFMEA -->
       <article class="piece">
         <div class="plate">
-          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-dfmea.jpg" alt="Redesigned A320 Flight Control Unit with lit rings around the managed knobs" width="1200" height="800"/>
+          <img class="full" loading="lazy" decoding="async" src="images/home-full-dfmea.jpg" alt="Redesigned A320 Flight Control Unit with lit rings around the managed knobs" width="1120" height="810"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_dfmea.html">Design FMEA of the Airbus A320 Flight Control Unit</a></h3>
@@ -228,7 +232,7 @@
       <!-- Sleep study -->
       <article class="piece">
         <div class="plate">
-          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-sleep.jpg" alt="Mediation model linking poor sleep quality to GPA through anxiety and depression" width="1200" height="800"/>
+          <img class="full" loading="lazy" decoding="async" src="images/sleep-fig2-mediation.jpg" alt="Mediation model linking poor sleep quality to GPA through anxiety and depression" width="2036" height="1215"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_sleep.html">Sleep, Mental Health, and Academic Performance</a></h3>
@@ -241,7 +245,7 @@
       <!-- Switch 2 -->
       <article class="piece">
         <div class="plate">
-          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-switch2.jpg" alt="Redesigned Nintendo Switch 2 home screen with the Mario theme" width="1200" height="800"/>
+          <img class="full" loading="lazy" decoding="async" src="images/switch2-19-mario-theme-home-screen.jpg" alt="Redesigned Nintendo Switch 2 home screen with the Mario theme" width="2000" height="1125"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_switch2.html">Nintendo Switch 2 UI Usability Test &amp; Figma Prototypes</a></h3>
@@ -254,7 +258,7 @@
       <!-- CTA -->
       <article class="piece">
         <div class="plate">
-          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-cta.jpg" alt="Task flow from the cognitive task analysis, with problems marked" width="1200" height="800"/>
+          <img class="full" loading="lazy" decoding="async" src="images/cta-01-task-flow-diagrams.jpg" alt="Task flow from the cognitive task analysis, with problems marked" width="2000" height="1176"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_cta.html">Cognitive Task Analysis of an AI Assistant</a></h3>
@@ -267,7 +271,7 @@
       <!-- MRT -->
       <article class="piece">
         <div class="plate">
-          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-mrt.jpg" alt="A mental rotation figure beside its mirror image" width="1200" height="800"/>
+          <img class="full" loading="lazy" decoding="async" src="images/home-full-mrt.jpg" alt="A mental rotation figure beside its mirror image" width="1200" height="600"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_mrt.html">Multiple Resource Theory Dual-Task Experiment</a></h3>
@@ -280,7 +284,7 @@
       <!-- Albums as Sound -->
       <article class="piece">
         <div class="plate">
-          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-albums.jpg" alt="Grid of album irisgrams, circular spectrograms in each cover’s colors" width="1200" height="800"/>
+          <img class="full" loading="lazy" decoding="async" src="images/albums-final-hero-home.jpg" alt="Grid of album irisgrams, circular spectrograms in each cover’s colors" width="2400" height="1326"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_albums.html">Albums as Sound: Visualizing Music with Tufte’s Principles</a></h3>
@@ -293,7 +297,7 @@
       <!-- SDT -->
       <article class="piece">
         <div class="plate">
-          <video class="cover" autoplay loop muted playsinline preload="auto" aria-label="Traffic signal stimulus clip">
+          <video class="full" autoplay loop muted playsinline preload="auto" aria-label="Traffic signal stimulus clip">
                 <source src="videos/home-05-traffic-signal-clip.webm" type="video/webm"/>
                 <source src="videos/home-06-traffic-signal-clip.mp4" type="video/mp4"/>
               </video>
@@ -309,7 +313,7 @@
       <!-- Information visualization -->
       <article class="piece">
         <div class="plate">
-          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-infoviz.jpg" alt="Final choropleth map linked to a dot plot of summer tourism by region" width="1200" height="800"/>
+          <img class="full" loading="lazy" decoding="async" src="images/infoviz-11-annotated-final-choropleth-and-dot-plot.jpg" alt="Final choropleth map linked to a dot plot of summer tourism by region" width="1800" height="1221"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_infoviz.html">Information Visualization Redesign</a></h3>
@@ -322,7 +326,7 @@
       <!-- Mobile app evaluation -->
       <article class="piece">
         <div class="plate">
-          <img class="cover" loading="lazy" decoding="async" src="images/home-cover-carfax.jpg" alt="Before and after screens of the service dropdown redesign" width="1200" height="800"/>
+          <img class="full" loading="lazy" decoding="async" src="images/home-full-carfax.jpg" alt="Before and after screens of the service dropdown redesign" width="1042" height="1000"/>
         </div>
         <div class="label">
           <h3><a href="casestudy_carfax.html">Mobile App Usability Evaluation</a></h3>
