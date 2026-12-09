@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Design FMEA of the Airbus A320 Flight Control Unit: Joseph Brazina</title>
+<meta name="description" content="Case study: a design failure mode and effects analysis of the Airbus A320 Flight Control Unit, ranking 12 pilot-error failure modes by risk priority number and proposing redesigns."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"/>
+<style>
+  /* Gallery design shared by every case study: white wall, one gray mat for every image,
+     and the project images are the only color on the page. */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --wall: #ffffff;
+    --mat: #ebebeb;
+    --ink: #000000;
+    --ink-2: #3a3a3a;
+    --ink-3: #666666;
+    --rule: #cccccc;
+    --night: #000000;
+    --night-ink: #ffffff;
+    --night-ink-2: #a6a6a6;
+    --sans: 'Libre Franklin', 'Franklin Gothic Medium', 'Franklin Gothic', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --edge: clamp(20px, 5vw, 64px);
+    --plate-pad: clamp(14px, 3.2vw, 44px);
+    --gap: clamp(8px, 1.2vw, 14px);
+    --measure: 700px;
+  }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); background: var(--wall); -webkit-font-smoothing: antialiased; }
+  img, iframe, video, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  strong { font-weight: 600; color: var(--ink); }
+  code { font-size: 0.9em; background: var(--mat); padding: 1px 5px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--edge); }
+  .prose { max-width: var(--measure); }
+  .prose p + p, .prose p + ul, .prose ul + p { margin-top: 14px; }
+  .prose ul { padding-left: 1.2em; }
+  .prose li + li { margin-top: 6px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .text-link { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .text-link:hover { text-decoration-thickness: 2px; }
+
+  /* NAV */
+  .site-nav { position: sticky; top: 0; z-index: 10; background: var(--wall); border-bottom: 1px solid var(--rule); }
+  .site-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 24px; }
+  .site-name { font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: -0.005em; }
+  .site-nav ul { list-style: none; display: flex; gap: clamp(14px, 2.4vw, 32px); }
+  .site-nav ul a { font-size: 0.9375rem; color: var(--ink-3); text-decoration: none; }
+  .site-nav ul a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* HERO */
+  .hero { padding: clamp(40px, 6vw, 72px) 0 0; }
+  .back { display: inline-block; font-size: 0.9375rem; color: var(--ink-3); margin-bottom: 28px; }
+  .back:hover { color: var(--ink); }
+  .hero h1 { font-size: clamp(1.875rem, 3.6vw, 2.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); max-width: 24ch; }
+  .hero .summary { margin-top: 16px; font-size: 1.1875rem; line-height: 1.5; color: var(--ink-2); max-width: 60ch; }
+  .hero figure { margin-top: clamp(32px, 4vw, 48px); }
+  .facts { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, auto)); justify-content: start; column-gap: clamp(24px, 4vw, 56px); row-gap: 16px; margin-top: 24px; font-size: 0.9375rem; }
+  .facts dt { color: var(--ink-3); }
+  .facts dd { color: var(--ink); margin-top: 2px; }
+  .role { margin-top: 24px; max-width: var(--measure); }
+
+  /* PLATES */
+  .plate { background: var(--mat); padding: var(--plate-pad); }
+  .plate > img, .plate > a > img { margin: 0 auto; width: 100%; height: auto; }
+  .plate .narrow { max-width: min(100%, 760px); margin-left: auto; margin-right: auto; }
+  .plate .portrait { max-width: min(100%, 520px); margin-left: auto; margin-right: auto; }
+  .plate .white { background: #fff; padding: clamp(8px, 1.5vw, 20px); }
+  .plate .white img { width: 100%; height: auto; }
+  figure > figcaption, .caption { margin-top: 12px; font-size: 0.875rem; line-height: 1.5; color: var(--ink-3); max-width: var(--measure); }
+  .credit { font-size: 0.8125rem; color: var(--ink-3); margin-top: 6px; max-width: var(--measure); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .pair img, .trio img, .trio video { width: 100%; height: auto; }
+  .trio video { aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+  .pair figcaption, .trio figcaption { margin-top: 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-3); }
+  /* a row of images that share one height: each grows by its aspect ratio (--a) */
+  .hang { display: flex; gap: var(--gap); width: 100%; margin: 0 auto; }
+  .hang > * { flex: var(--a) 1 0%; min-width: 0; }
+  .hang img { width: 100%; height: auto; }
+  .hang figcaption { margin-top: 8px; font-size: 0.8125rem; color: var(--ink-3); }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); max-width: 900px; margin: 0 auto; }
+  .tiles img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; padding: 8%; }
+
+  /* SECTIONS */
+  .room { border-top: 1px solid var(--rule); padding: clamp(56px, 8vw, 96px) 0; margin-top: clamp(56px, 8vw, 96px); }
+  .room + .room { margin-top: 0; }
+  .room h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; color: var(--ink); margin-bottom: 20px; }
+  .room h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; color: var(--ink); margin: 48px 0 12px; }
+  .room > .wrap > *:not(h2):not(:first-child), .block > *:not(h3):not(:first-child) { margin-top: 28px; }
+  .room > .wrap > h3, .block > h3 { margin-top: 56px; }
+  .room > .wrap > h3 + *, .block > h3 + * { margin-top: 0 !important; }
+
+  /* Lists of short labeled points (2 or 3 across) */
+  .points { list-style: none; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 20px 40px; max-width: var(--points-max, 900px); }
+  .points li { border-top: 1px solid var(--rule); padding-top: 12px; }
+  .points strong { display: block; margin-bottom: 2px; }
+
+  /* Figure on one side, text on the other */
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .split .prose p + p { margin-top: 14px; }
+
+  /* TABLES */
+  .table-wrap { max-width: 980px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9688rem; line-height: 1.5; }
+  th { text-align: left; font-weight: 500; font-size: 0.875rem; color: var(--ink-3); padding: 0 20px 10px 0; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+  td { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td:first-child { color: var(--ink); font-weight: 500; }
+  th:last-child, td:last-child { padding-right: 0; }
+  .num td, td.num { font-variant-numeric: tabular-nums; }
+  .table-note { font-size: 0.8125rem; color: var(--ink-3); margin-top: 12px; max-width: var(--measure); }
+  .verdict { display: block; font-size: 0.8125rem; color: var(--ink-3); }
+
+  /* Numbered steps, only where the content is a real sequence */
+  .steps { list-style: none; counter-reset: step; }
+  .step { counter-increment: step; }
+  .step + .step { margin-top: clamp(56px, 7vw, 88px); }
+  .step > h3 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 12px; display: flex; gap: 14px; align-items: baseline; }
+  .step > h3::before { content: counter(step); font-weight: 500; color: var(--ink-3); min-width: 1ch; }
+  .step > * + * { margin-top: 24px; }
+  .step > h3 + * { margin-top: 0; }
+  ol.plan { list-style: none; counter-reset: plan; max-width: var(--measure); }
+  ol.plan li { counter-increment: plan; display: grid; grid-template-columns: 2ch minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  ol.plan li::before { content: counter(plan); color: var(--ink-3); }
+
+  /* Key for numbered annotations inside an image */
+  ol.key { columns: 2; column-gap: 32px; padding-left: 1.4em; font-size: 0.875rem; color: var(--ink-2); max-width: 820px; margin-top: 14px; }
+  ol.key li { break-inside: avoid; padding: 2px 0; }
+
+  /* Tabs (theme or frame switchers) */
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 18px; }
+  .tab { font: inherit; font-size: 1rem; background: none; border: 0; padding: 6px 0; color: var(--ink-3); cursor: pointer; border-bottom: 2px solid transparent; font-variant-numeric: tabular-nums; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .panel[hidden] { display: none; }
+  .panel-note { margin-top: 14px; font-size: 0.9375rem; color: var(--ink-2); max-width: var(--measure); }
+
+  /* Embeds */
+  .embed { background: var(--mat); padding: var(--plate-pad); }
+  .embed iframe { width: 100%; aspect-ratio: var(--ratio, 16 / 10); min-height: 320px; border: 0; background: #fff; }
+  .embed + .text-link, .embed + p { display: inline-block; margin-top: 12px; font-size: 0.9375rem; }
+
+  /* Callouts and buttons */
+  .note { max-width: var(--measure); padding-left: 18px; border-left: 2px solid var(--ink); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; padding: 11px 20px; font: inherit; font-size: 0.9375rem; font-weight: 500; text-decoration: none; border: 1px solid var(--ink); color: var(--ink); background: none; cursor: pointer; transition: background-color .2s, color .2s; }
+  .btn:hover { background: var(--ink); color: var(--wall); }
+  .btn.solid { background: var(--ink); color: var(--wall); }
+  .btn.solid:hover { background: var(--ink-2); }
+  .fineprint { font-size: 0.8125rem; color: var(--ink-3); max-width: var(--measure); }
+
+  /* Result figures */
+  .stats { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 32px; max-width: 980px; }
+  .stats li { border-top: 1px solid var(--ink); padding-top: 12px; font-size: 0.9375rem; }
+  .stats b { display: block; font-size: 1.5rem; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+
+  /* Audio samples */
+  .audio { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; max-width: 900px; }
+  .audio li { font-size: 0.9375rem; }
+  .audio audio { width: 100%; margin-top: 8px; }
+
+  /* SOURCES */
+  details summary { cursor: pointer; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); list-style: none; display: flex; align-items: baseline; gap: 14px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary span { font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; color: var(--ink-3); text-decoration: underline; text-underline-offset: 4px; }
+  details[open] summary .closed, details:not([open]) summary .open { display: none; }
+  .refs { list-style: none; margin-top: 28px; max-width: 820px; font-size: 0.875rem; line-height: 1.55; }
+  .refs li { padding-left: 2em; text-indent: -2em; margin-bottom: 10px; overflow-wrap: anywhere; }
+  .refs a { color: var(--ink-3); }
+  .legal { margin-top: 20px; font-size: 0.8125rem; color: var(--ink-3); max-width: 820px; }
+
+  /* END + FOOTER */
+  .end { background: var(--night); color: var(--night-ink-2); padding: clamp(48px, 7vw, 80px) 0; }
+  .end a.big { font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 500; color: var(--night-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .end a.big:hover { text-decoration-thickness: 2px; }
+  .end p { margin-top: 12px; }
+  .end p a { color: var(--night-ink); }
+  .end :focus-visible { outline-color: var(--night-ink); }
+  footer { background: var(--night); color: var(--night-ink-2); border-top: 1px solid #333333; font-size: 0.8125rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 22px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 860px) {
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+  }
+  @media (max-width: 640px) {
+    .points, .audio { grid-template-columns: minmax(0, 1fr); }
+    .pair { grid-template-columns: minmax(0, 1fr); }
+    .pair.keep { grid-template-columns: 1fr 1fr; }
+    .trio { grid-template-columns: 1fr 1fr; }
+    .hang { flex-wrap: wrap; }
+    .hang > * { flex-basis: 40%; }
+    ol.key { columns: 1; }
+    .site-nav ul { gap: 12px; }
+    .site-nav ul a { font-size: 0.8125rem; }
+    .site-nav .site-name { font-size: 0.9375rem; }
+    table.stack thead { display: none; }
+    table.stack tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+    table.stack td { display: block; padding: 3px 0; border: 0; }
+    table.stack td::before { content: attr(data-label); display: block; font-size: 0.8125rem; font-weight: 400; color: var(--ink-3); }
+    table.stack td:empty { display: none; }
+    .scroll-x { overflow-x: auto; }
+    .scroll-x table { min-width: 560px; }
+  }
+  @media (max-width: 400px) { .site-nav li.optional { display: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  .room > .wrap > h2 + *, .block > h2 + * { margin-top: 0 !important; }
+  .block + .block { margin-top: clamp(64px, 8vw, 104px) !important; }
+  .block > h2 { font-size: 1.5rem; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="site-name" href="index.html">Joseph Brazina</a>
+    <ul>
+      <li><a href="index.html#work">Work</a></li>
+      <li class="optional"><a href="index.html#research">Research</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+      <li><a href="Joseph_Brazina_Resume.pdf" target="_blank" rel="noopener">Résumé</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="wrap">
+    <a class="back" href="index.html#work">All work</a>
+    <h1>Design FMEA of the Airbus A320 Flight Control Unit</h1>
+    <p class="summary">A design failure mode and effects analysis of the autopilot panel on the A320 glareshield, ranking the pilot errors its design makes possible and proposing redesigns that make mode and state visible.</p>
+    <figure>
+      <div class="plate"><div class="white" style="max-width:min(100%,900px);margin:0 auto"><img src="images/dfmea-02-redesign-1.jpg" alt="Redesign 1: the current FCU altitude section beside a proposed version that shows the active step size in the ALT window and lights the active ring setting" width="1240" height="1195"/></div></div>
+      <figcaption>Redesign 1 for the highest-risk failure mode: the altitude ring's 100/1000 step size, now shown in the window and felt through firm detents. Base image: FlyByWire Simulations (n.d.), A32NX flight control unit. Redesign overlays by the author; conceptual mockup, not a manufacturer design.</figcaption>
+    </figure>
+    <dl class="facts" style="--cols:5"><div><dt>Course</dt><dd>ISE 5654: Human Factors System Design</dd></div><div><dt>Instructor</dt><dd>Dr. Deborah Dickerson</dd></div><div><dt>My role</dt><dd>Sole analyst</dd></div><div><dt>Method</dt><dd>Design FMEA (SAE J1739, AIAG &amp; VDA)</dd></div><div><dt>Date</dt><dd>Dec 2026</dd></div></dl>
+    <p class="role">An individual project. I defined the scope, adapted the rating scales to a cockpit interface, identified and rated every failure mode, and designed the redesign overlays.</p>
+  </div>
+</header>
+
+<section class="room" id="fcu" aria-labelledby="fcu-h">
+  <div class="wrap">
+    <h2 id="fcu-h">The interface</h2>
+    <div class="prose">
+      <p>The A320 was the first airliner with digital fly-by-wire controls. Pilots tell its automation what to do through the Flight Control Unit (FCU), the panel in the center of the glareshield. It sets short-term targets for speed, heading, altitude, and vertical speed or flight path angle, and engages the autopilots (AP1, AP2) and autothrust (A/THR).</p>
+      <p>Every knob follows one rule: <strong>push</strong> for managed, where the computers fly the programmed plan; <strong>pull</strong> for selected, where the aircraft flies the dialed value; <strong>turn</strong> to change the value. Managed mode shows as dashes and a small dot, and pilots confirm the result on the flight mode annunciator (FMA) at the top of each primary flight display.</p>
+    </div>
+    <figure>
+      <div class="plate"><img class="narrow" src="images/dfmea-01-fcu-closeup.jpg" alt="Close-up of the A320 FCU with speed, heading, and altitude in managed mode" width="1120" height="393" loading="lazy" decoding="async"/></div>
+      <figcaption>The FCU with speed, heading, and altitude managed: dashes and a white dot in the speed and heading windows, a dot beside the altitude value.</figcaption>
+      <p class="credit">From FlyByWire Simulations (n.d.), image of the A32NX simulator model, not the actual aircraft.</p>
+    </figure>
+    <div class="prose"><p>A typical use: a controller says "turn left heading 270, descend to 5,000 feet." The pilot turns and pulls the heading knob, turns and pulls the altitude knob, then checks the FMA. Each step means choosing the right knob, the right action, and the right value, often several times a minute during climb-out or approach.</p></div>
+  </div>
+</section>
+
+<section class="room" id="method" aria-labelledby="method-h">
+  <div class="wrap">
+    <h2 id="method-h">Method</h2>
+    <div class="prose"><p>A DFMEA finds where a design can fail before it does. I followed the seven-step approach from AIAG &amp; VDA (2019), recorded on one worksheet with a row per failure mode.</p></div>
+    <ol class="plan">
+      <li><span>Define the scope: the FCU's knobs, buttons, windows, and lights. Not the EFIS panels, internals, or flight computers.</span></li>
+      <li><span>List the functions: eight, from setting target speed to engaging autopilot.</span></li>
+      <li><span>Identify failure modes: the pilot errors each design feature makes possible.</span></li>
+      <li><span>Describe effects and causes, in context: night, turbulence, climb-out, approach, radio calls.</span></li>
+      <li><span>List current design controls that help pilots catch errors.</span></li>
+      <li><span>Rate severity, occurrence, and detection, then rank by risk priority number.</span></li>
+      <li><span>Recommend redesigns for the top risks and re-estimate their ratings.</span></li>
+    </ol>
+
+    <h3>Rating and ranking</h3>
+    <div class="prose"><p>Each failure mode gets three ratings from 1 to 10, and the <strong>risk priority number (RPN) = severity × occurrence × detection</strong>, from 1 to 1,000.</p></div>
+    <div class="table-wrap"><table class="stack"><thead><tr><th style="width:18%">Rating</th><th style="width:36%">Based on</th><th>Example anchors</th></tr></thead><tbody>
+<tr><td data-label="Rating">Severity</td><td data-label="Based on">FAA failure condition classes (AC 25.1309-1A)</td><td data-label="Example anchors">10 catastrophic · 8–9 hazardous · 5–7 major · 2–4 minor · 1 no safety effect</td></tr>
+<tr><td data-label="Rating">Occurrence</td><td data-label="Based on">Accident reports, NASA ASRS incident data, design judgment</td><td data-label="Example anchors">9–10 expected often · 4–6 plausible under high workload · 1 physically prevented</td></tr>
+<tr><td data-label="Rating">Detection</td><td data-label="Based on">How likely the crew is to notice their own error</td><td data-label="Example anchors">1–2 blocked or aural warning · 3–4 clear on the PFD · 9–10 no cue until the aircraft deviates</td></tr>
+</tbody></table>
+<p class="table-note">Because RPN can hide a rare but catastrophic risk, any failure mode with severity 9 or 10 was also flagged for redesign regardless of its RPN.</p></div>
+
+    <h3>Adapting the method to a cockpit</h3>
+    <ul class="points" style="--cols:3">
+      <li><strong>Failure modes are user errors</strong>Not parts that wear out, but errors the design invites, like turning the wrong knob.</li>
+      <li><strong>Detection is the crew noticing</strong>Not catching a flaw in testing, but pilots catching their own error in flight.</li>
+      <li><strong>Ratings from evidence</strong>The controls were studied from Airbus's 360° cockpit view, not operated, so ratings draw on accident and ASRS reports.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="room" id="findings" aria-labelledby="findings-h">
+  <div class="wrap">
+    <h2 id="findings-h">Findings</h2>
+    <ul class="stats">
+      <li><b>12</b>failure modes across 8 functions</li>
+      <li><b>60–245</b>range of risk priority numbers</li>
+      <li><b>245</b>highest RPN: the altitude step ring</li>
+      <li><b>2</b>flagged for severity 9 or higher</li>
+    </ul>
+    <div class="scroll-x"><div class="table-wrap"><table class="num"><thead><tr><th>ID</th><th>Failure mode</th><th>S</th><th>O</th><th>D</th><th>RPN</th></tr></thead><tbody>
+<tr><td>FM5</td><td>Altitude set with the 100/1000 ring in the wrong position</td><td>7</td><td>5</td><td>7</td><td>245</td></tr>
+<tr><td>FM9*</td><td>HDG-V/S and TRK-FPA reference switched without the crew noticing</td><td>9</td><td>4</td><td>5</td><td>180</td></tr>
+<tr><td>FM1</td><td>Speed knob pushed when a pull was intended, or the reverse</td><td>5</td><td>7</td><td>5</td><td>175</td></tr>
+<tr><td>FM12</td><td>Managed or selected state misread</td><td>7</td><td>6</td><td>4</td><td>168</td></tr>
+<tr><td>FM3</td><td>Heading knob pulled when a push was intended, or NAV not re-engaged</td><td>3</td><td>6</td><td>8</td><td>144</td></tr>
+<tr><td>FM4</td><td>Wrong knob turned</td><td>3</td><td>6</td><td>8</td><td>144</td></tr>
+<tr><td>FM2</td><td>Speed set in the wrong units (knots vs. Mach)</td><td>5</td><td>4</td><td>7</td><td>140</td></tr>
+<tr><td>FM6</td><td>Altitude set but the climb or descent not engaged</td><td>5</td><td>7</td><td>4</td><td>140</td></tr>
+<tr><td>FM7*</td><td>Value entered in V/S mode when FPA was intended</td><td>10</td><td>2</td><td>6</td><td>120</td></tr>
+<tr><td>FM8</td><td>V/S knob pushed by accident, causing a level-off</td><td>5</td><td>4</td><td>6</td><td>120</td></tr>
+<tr><td>FM11</td><td>LOC pressed when APPR was intended</td><td>5</td><td>6</td><td>4</td><td>120</td></tr>
+<tr><td>FM10</td><td>Autopilot or autothrust disengaged without the crew noticing</td><td>6</td><td>5</td><td>2</td><td>60</td></tr>
+</tbody></table>
+<p class="table-note">S = severity, O = occurrence, D = detection, RPN = S × O × D. * Flagged because severity is 9 or higher.</p></div></div>
+
+    <h3>The highest risks</h3>
+    <ul class="points">
+      <li><strong>FM5 · Altitude ring (RPN 245)</strong>The ring sets whether each click moves the target 100 or 1,000 ft, but nothing on it shows which. A rushed pilot can set a target off by a factor of ten, and the only cue is a number in a small window.</li>
+      <li><strong>FM9 · Reference switch (RPN 180, flagged)</strong>One button changes the meaning of both the lateral and vertical windows. If the switch goes unnoticed, every value afterward is in the wrong units.</li>
+      <li><strong>FM1 · Push vs. pull (RPN 175)</strong>All four knobs feel identical. Pushing the speed knob instead of pulling hands speed to the computers. It's the most frequent of the top four.</li>
+      <li><strong>FM12 · Managed or selected (RPN 168)</strong>Managed mode shows only as dashes and a small dot, and the altitude window never shows dashes, so the crew may misjudge who is flying.</li>
+    </ul>
+    <p class="note"><strong>FM7 and Air Inter Flight 148.</strong> In 1992, an A320 crew likely meant a 3.3° descent angle, but the FCU was in vertical speed mode and flew about 3,300 ft per minute into a mountain, killing 87 people. Airbus changed the display to four digits, which is why occurrence rates a 2. But the knob and window are still shared, and the mode cue is still small, so detection stays at 6 and severity at 10.</p>
+
+    <h3>Three design causes</h3>
+    <ol class="plan">
+      <li><span><strong>Mode and state are hard to see.</strong> In FM5, FM7, FM9, and FM12 the crew doesn't know what mode or setting the FCU is in. The cues are small and sit outside the displays pilots scan most.</span></li>
+      <li><span><strong>Different actions feel the same.</strong> Four knobs in one row share one push, pull, and turn action, with no feedback for the wrong knob or the wrong movement.</span></li>
+      <li><span><strong>One control does two jobs.</strong> The V/S knob sets a value and levels off; one window serves two vertical modes; one button changes two windows.</span></li>
+    </ol>
+    <div class="prose"><p>The FCU's real safety net is the FMA on the primary flight display. When the FMA makes an error obvious, the risk is low; when the error hides in a setting the FMA doesn't show, like the altitude ring, the risk is high. No failure mode combined high severity, high occurrence, and poor detection at once, which reflects a mature design revised after past incidents.</p></div>
+  </div>
+</section>
+
+<section class="room" id="redesign" aria-labelledby="redesign-h">
+  <div class="wrap">
+    <h2 id="redesign-h">Redesigns</h2>
+    <div class="prose"><p>Each redesign targets a design cause and keeps the existing layout and push, pull, and turn logic, so pilots trained on today's FCU don't have to relearn it. Redesigns lower occurrence by making the error harder to make, or detection by making it easier to notice; severity stays the same unless the outcome itself changes.</p></div>
+    <div class="switcher">
+      <div class="tabs" role="tablist" aria-label="Redesigns"><button class="tab" role="tab" id="rt-1" aria-controls="rp-1" aria-selected="true" tabindex="0">1 · Step size</button><button class="tab" role="tab" id="rt-2" aria-controls="rp-2" aria-selected="false" tabindex="-1">2 · Units</button><button class="tab" role="tab" id="rt-3" aria-controls="rp-3" aria-selected="false" tabindex="-1">3 · Push vs. pull</button><button class="tab" role="tab" id="rt-4" aria-controls="rp-4" aria-selected="false" tabindex="-1">4 · Managed mode</button></div>
+      <div class="panel" role="tabpanel" id="rp-1" aria-labelledby="rt-1">
+        <div class="plate"><div class="white" style="max-width:min(100%,820px);margin:0 auto"><img src="images/dfmea-02-redesign-1.jpg" alt="Redesign 1: step size shown in the ALT window and lit ring detents" width="1240" height="1195" loading="lazy" decoding="async"/></div></div>
+        <p class="panel-note"><strong>FM5, RPN 245 → 84.</strong> The active step size appears inside the ALT window, where pilots already look while setting altitude, and the ring gets two firm detents with raised markings so the setting can be felt without looking. Occurrence 5 → 3, detection 7 → 4.</p>
+      </div>
+      <div class="panel" role="tabpanel" id="rp-2" aria-labelledby="rt-2" hidden>
+        <div class="plate"><div class="white" style="max-width:min(100%,820px);margin:0 auto"><img src="images/dfmea-03-redesign-2.jpg" alt="Redesign 2: units beside each value, with TRK-FPA values in cyan" width="1240" height="1195" loading="lazy" decoding="async"/></div></div>
+        <p class="panel-note"><strong>FM9, RPN 180 → 81.</strong> Units sit beside every value (HDG or TRK; ft/min or degrees), and TRK-FPA values turn cyan while HDG-V/S values stay amber, so a crew can't read a value without its units. Occurrence 4 → 3, detection 5 → 3.</p>
+      </div>
+      <div class="panel" role="tabpanel" id="rp-3" aria-labelledby="rt-3" hidden>
+        <div class="plate"><div class="white" style="max-width:min(100%,820px);margin:0 auto"><img src="images/dfmea-04-redesign-3.jpg" alt="Redesign 3: a distinct pull detent and shape-coded knobs" width="1240" height="1445" loading="lazy" decoding="async"/></div></div>
+        <p class="panel-note"><strong>FM1, RPN 175 → 100.</strong> The pull action gets a stronger detent with a distinct click, and the knobs are shape-coded so pilots can tell them apart by feel. Occurrence 7 → 4.</p>
+      </div>
+      <div class="panel" role="tabpanel" id="rp-4" aria-labelledby="rt-4" hidden>
+        <div class="plate"><div class="white" style="max-width:min(100%,820px);margin:0 auto"><img src="images/dfmea-05-redesign-4.jpg" alt="Redesign 4: a lit ring around each knob whose target is managed" width="1240" height="1195" loading="lazy" decoding="async"/></div></div>
+        <p class="panel-note"><strong>FM12, RPN 168 → 84.</strong> A lit ring surrounds each knob whose target is managed, with the dashes and dots kept as a second cue. Occurrence 6 → 4, detection 4 → 3.</p>
+      </div>
+    </div>
+    <p class="credit">Base image: FlyByWire Simulations (n.d.), A32NX flight control unit. Redesign overlays by the author; conceptual mockup, not a manufacturer design.</p>
+
+    <h3>Expected change in risk</h3>
+    <div class="scroll-x"><div class="table-wrap"><table class="num"><thead><tr><th>ID</th><th>Redesign</th><th>Before S/O/D</th><th>RPN</th><th>After S/O/D</th><th>RPN</th></tr></thead><tbody>
+<tr><td>FM5</td><td>Step size in the ALT window; ring detents</td><td>7/5/7</td><td>245</td><td>7/3/4</td><td>84</td></tr>
+<tr><td>FM9</td><td>Units in each window; TRK-FPA in a different color</td><td>9/4/5</td><td>180</td><td>9/3/3</td><td>81</td></tr>
+<tr><td>FM1</td><td>Distinct pull detent and click; shape-coded knobs</td><td>5/7/5</td><td>175</td><td>5/4/5</td><td>100</td></tr>
+<tr><td>FM12</td><td>Lit ring around each managed knob</td><td>7/6/4</td><td>168</td><td>7/4/3</td><td>84</td></tr>
+<tr><td>FM7</td><td>Units in the vertical window; alert for a steep descent near the ground</td><td>10/2/6</td><td>120</td><td>10/1/4</td><td>40</td></tr>
+</tbody></table>
+<p class="table-note">After-ratings are estimates based on how each redesign targets its cause; they have not been tested. For FM9, recessing the reference button and briefly highlighting the change on the PFD would further reduce how often the switch happens.</p></div></div>
+  </div>
+</section>
+
+<section class="room" id="next" aria-labelledby="next-h">
+  <div class="wrap">
+    <h2 id="next-h">What I learned and next steps</h2>
+    <div class="prose"><p>The riskiest errors weren't about missing warnings but about state the crew can't see and actions that feel alike. Making mode visible where pilots already look, and making different actions feel different, reduces risk more than adding alerts, and it respects the training pilots already have.</p></div>
+    <ul class="points">
+      <li><strong>Limitations</strong>The FCU was studied from images, not operated. Occurrence and detection ratings are evidence-based judgments by one analyst, and post-redesign ratings are untested estimates.</li>
+      <li><strong>Next steps</strong>Have pilots or simulator users rate the failure modes, then test the redesigns in a flight simulator, measuring mode-error rate and time to detect a wrong setting.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="room" id="sources" aria-label="Sources">
+  <div class="wrap">
+    <details>
+      <summary>Sources <span><span class="closed">Show all 7</span><span class="open">Hide</span></span></summary>
+      <ul class="refs">
+        <li>AIAG &amp; VDA. (2019). <em>FMEA handbook: Design FMEA, process FMEA, supplemental FMEA for monitoring &amp; system response</em> (1st ed.). Automotive Industry Action Group.</li>
+        <li>Airbus S.A.S. (2014). <em>A320 – 360 cockpit view</em> [Virtual tour; photographs by H. Goussé, Master Films]. <a href="https://a320.xga.ie/" target="_blank" rel="noopener">https://a320.xga.ie/</a></li>
+        <li>Federal Aviation Administration. (1988). <em>System design and analysis</em> (Advisory Circular No. 25.1309-1A).</li>
+        <li>Federal Aviation Administration. (n.d.). <em>Airbus A320-111: Air Inter Flight 148, F-GGED</em> [Lessons learned].</li>
+        <li>FlyByWire Simulations. (n.d.). <em>Flight Control Unit (FCU)</em>. <a href="https://docs.flybywiresim.com/pilots-corner/a32nx/a32nx-briefing/flight-deck/glareshield/fcu/" target="_blank" rel="noopener">https://docs.flybywiresim.com/pilots-corner/a32nx/a32nx-briefing/flight-deck/glareshield/fcu/</a></li>
+        <li>Liu, H.-C., Liu, L., &amp; Liu, N. (2013). Risk evaluation approaches in failure mode and effects analysis: A literature review. <em>Expert Systems with Applications, 40</em>(2), 828–838.</li>
+        <li>SAE International. (2021). <em>Potential failure mode and effects analysis (FMEA) including design FMEA, supplemental FMEA-MSR, and process FMEA</em> (SAE J1739_202101).</li>
+      </ul>
+    </details>
+  </div>
+</section>
+</main>
+
+<section class="end" aria-label="More work">
+  <div class="wrap">
+    <a class="big" href="index.html#work">See all projects</a>
+    <p>Questions about this project? <a href="mailto:jbrazina2324@gmail.com">jbrazina2324@gmail.com</a></p>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Joseph Brazina</span>
+    <span>Completed project</span>
+  </div>
+</footer>
+<script>
+  document.querySelectorAll('[role="tablist"]').forEach(list => {
+    const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(t => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); select(tabs[(i + d + tabs.length) % tabs.length], true); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

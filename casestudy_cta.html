@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Cognitive Task Analysis of an AI Assistant: Joseph Brazina</title>
+<meta name="description" content="Case study: a cognitive task analysis of Claude, using think-aloud, the Critical Decision Method, and a knowledge audit to find how users judge and trust AI output, with eight redesign suggestions."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"/>
+<style>
+  /* Gallery design shared by every case study: white wall, one gray mat for every image,
+     and the project images are the only color on the page. */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --wall: #ffffff;
+    --mat: #ebebeb;
+    --ink: #000000;
+    --ink-2: #3a3a3a;
+    --ink-3: #666666;
+    --rule: #cccccc;
+    --night: #000000;
+    --night-ink: #ffffff;
+    --night-ink-2: #a6a6a6;
+    --sans: 'Libre Franklin', 'Franklin Gothic Medium', 'Franklin Gothic', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --edge: clamp(20px, 5vw, 64px);
+    --plate-pad: clamp(14px, 3.2vw, 44px);
+    --gap: clamp(8px, 1.2vw, 14px);
+    --measure: 700px;
+  }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); background: var(--wall); -webkit-font-smoothing: antialiased; }
+  img, iframe, video, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  strong { font-weight: 600; color: var(--ink); }
+  code { font-size: 0.9em; background: var(--mat); padding: 1px 5px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--edge); }
+  .prose { max-width: var(--measure); }
+  .prose p + p, .prose p + ul, .prose ul + p { margin-top: 14px; }
+  .prose ul { padding-left: 1.2em; }
+  .prose li + li { margin-top: 6px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .text-link { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .text-link:hover { text-decoration-thickness: 2px; }
+
+  /* NAV */
+  .site-nav { position: sticky; top: 0; z-index: 10; background: var(--wall); border-bottom: 1px solid var(--rule); }
+  .site-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 24px; }
+  .site-name { font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: -0.005em; }
+  .site-nav ul { list-style: none; display: flex; gap: clamp(14px, 2.4vw, 32px); }
+  .site-nav ul a { font-size: 0.9375rem; color: var(--ink-3); text-decoration: none; }
+  .site-nav ul a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* HERO */
+  .hero { padding: clamp(40px, 6vw, 72px) 0 0; }
+  .back { display: inline-block; font-size: 0.9375rem; color: var(--ink-3); margin-bottom: 28px; }
+  .back:hover { color: var(--ink); }
+  .hero h1 { font-size: clamp(1.875rem, 3.6vw, 2.75rem); font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); max-width: 24ch; }
+  .hero .summary { margin-top: 16px; font-size: 1.1875rem; line-height: 1.5; color: var(--ink-2); max-width: 60ch; }
+  .hero figure { margin-top: clamp(32px, 4vw, 48px); }
+  .facts { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, auto)); justify-content: start; column-gap: clamp(24px, 4vw, 56px); row-gap: 16px; margin-top: 24px; font-size: 0.9375rem; }
+  .facts dt { color: var(--ink-3); }
+  .facts dd { color: var(--ink); margin-top: 2px; }
+  .role { margin-top: 24px; max-width: var(--measure); }
+
+  /* PLATES */
+  .plate { background: var(--mat); padding: var(--plate-pad); }
+  .plate > img, .plate > a > img { margin: 0 auto; width: 100%; height: auto; }
+  .plate .narrow { max-width: min(100%, 760px); margin-left: auto; margin-right: auto; }
+  .plate .portrait { max-width: min(100%, 520px); margin-left: auto; margin-right: auto; }
+  .plate .white { background: #fff; padding: clamp(8px, 1.5vw, 20px); }
+  .plate .white img { width: 100%; height: auto; }
+  figure > figcaption, .caption { margin-top: 12px; font-size: 0.875rem; line-height: 1.5; color: var(--ink-3); max-width: var(--measure); }
+  .credit { font-size: 0.8125rem; color: var(--ink-3); margin-top: 6px; max-width: var(--measure); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .pair img, .trio img, .trio video { width: 100%; height: auto; }
+  .trio video { aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+  .pair figcaption, .trio figcaption { margin-top: 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-3); }
+  /* a row of images that share one height: each grows by its aspect ratio (--a) */
+  .hang { display: flex; gap: var(--gap); width: 100%; margin: 0 auto; }
+  .hang > * { flex: var(--a) 1 0%; min-width: 0; }
+  .hang img { width: 100%; height: auto; }
+  .hang figcaption { margin-top: 8px; font-size: 0.8125rem; color: var(--ink-3); }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); max-width: 900px; margin: 0 auto; }
+  .tiles img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; padding: 8%; }
+
+  /* SECTIONS */
+  .room { border-top: 1px solid var(--rule); padding: clamp(56px, 8vw, 96px) 0; margin-top: clamp(56px, 8vw, 96px); }
+  .room + .room { margin-top: 0; }
+  .room h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; color: var(--ink); margin-bottom: 20px; }
+  .room h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; color: var(--ink); margin: 48px 0 12px; }
+  .room > .wrap > *:not(h2):not(:first-child), .block > *:not(h3):not(:first-child) { margin-top: 28px; }
+  .room > .wrap > h3, .block > h3 { margin-top: 56px; }
+  .room > .wrap > h3 + *, .block > h3 + * { margin-top: 0 !important; }
+
+  /* Lists of short labeled points (2 or 3 across) */
+  .points { list-style: none; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 20px 40px; max-width: var(--points-max, 900px); }
+  .points li { border-top: 1px solid var(--rule); padding-top: 12px; }
+  .points strong { display: block; margin-bottom: 2px; }
+
+  /* Figure on one side, text on the other */
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .split .prose p + p { margin-top: 14px; }
+
+  /* TABLES */
+  .table-wrap { max-width: 980px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9688rem; line-height: 1.5; }
+  th { text-align: left; font-weight: 500; font-size: 0.875rem; color: var(--ink-3); padding: 0 20px 10px 0; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+  td { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td:first-child { color: var(--ink); font-weight: 500; }
+  th:last-child, td:last-child { padding-right: 0; }
+  .num td, td.num { font-variant-numeric: tabular-nums; }
+  .table-note { font-size: 0.8125rem; color: var(--ink-3); margin-top: 12px; max-width: var(--measure); }
+  .verdict { display: block; font-size: 0.8125rem; color: var(--ink-3); }
+
+  /* Numbered steps, only where the content is a real sequence */
+  .steps { list-style: none; counter-reset: step; }
+  .step { counter-increment: step; }
+  .step + .step { margin-top: clamp(56px, 7vw, 88px); }
+  .step > h3 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 12px; display: flex; gap: 14px; align-items: baseline; }
+  .step > h3::before { content: counter(step); font-weight: 500; color: var(--ink-3); min-width: 1ch; }
+  .step > * + * { margin-top: 24px; }
+  .step > h3 + * { margin-top: 0; }
+  ol.plan { list-style: none; counter-reset: plan; max-width: var(--measure); }
+  ol.plan li { counter-increment: plan; display: grid; grid-template-columns: 2ch minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  ol.plan li::before { content: counter(plan); color: var(--ink-3); }
+
+  /* Key for numbered annotations inside an image */
+  ol.key { columns: 2; column-gap: 32px; padding-left: 1.4em; font-size: 0.875rem; color: var(--ink-2); max-width: 820px; margin-top: 14px; }
+  ol.key li { break-inside: avoid; padding: 2px 0; }
+
+  /* Tabs (theme or frame switchers) */
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 18px; }
+  .tab { font: inherit; font-size: 1rem; background: none; border: 0; padding: 6px 0; color: var(--ink-3); cursor: pointer; border-bottom: 2px solid transparent; font-variant-numeric: tabular-nums; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .panel[hidden] { display: none; }
+  .panel-note { margin-top: 14px; font-size: 0.9375rem; color: var(--ink-2); max-width: var(--measure); }
+
+  /* Embeds */
+  .embed { background: var(--mat); padding: var(--plate-pad); }
+  .embed iframe { width: 100%; aspect-ratio: var(--ratio, 16 / 10); min-height: 320px; border: 0; background: #fff; }
+  .embed + .text-link, .embed + p { display: inline-block; margin-top: 12px; font-size: 0.9375rem; }
+
+  /* Callouts and buttons */
+  .note { max-width: var(--measure); padding-left: 18px; border-left: 2px solid var(--ink); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; padding: 11px 20px; font: inherit; font-size: 0.9375rem; font-weight: 500; text-decoration: none; border: 1px solid var(--ink); color: var(--ink); background: none; cursor: pointer; transition: background-color .2s, color .2s; }
+  .btn:hover { background: var(--ink); color: var(--wall); }
+  .btn.solid { background: var(--ink); color: var(--wall); }
+  .btn.solid:hover { background: var(--ink-2); }
+  .fineprint { font-size: 0.8125rem; color: var(--ink-3); max-width: var(--measure); }
+
+  /* Result figures */
+  .stats { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 32px; max-width: 980px; }
+  .stats li { border-top: 1px solid var(--ink); padding-top: 12px; font-size: 0.9375rem; }
+  .stats b { display: block; font-size: 1.5rem; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+
+  /* Audio samples */
+  .audio { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; max-width: 900px; }
+  .audio li { font-size: 0.9375rem; }
+  .audio audio { width: 100%; margin-top: 8px; }
+
+  /* SOURCES */
+  details summary { cursor: pointer; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); list-style: none; display: flex; align-items: baseline; gap: 14px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary span { font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; color: var(--ink-3); text-decoration: underline; text-underline-offset: 4px; }
+  details[open] summary .closed, details:not([open]) summary .open { display: none; }
+  .refs { list-style: none; margin-top: 28px; max-width: 820px; font-size: 0.875rem; line-height: 1.55; }
+  .refs li { padding-left: 2em; text-indent: -2em; margin-bottom: 10px; overflow-wrap: anywhere; }
+  .refs a { color: var(--ink-3); }
+  .legal { margin-top: 20px; font-size: 0.8125rem; color: var(--ink-3); max-width: 820px; }
+
+  /* END + FOOTER */
+  .end { background: var(--night); color: var(--night-ink-2); padding: clamp(48px, 7vw, 80px) 0; }
+  .end a.big { font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 500; color: var(--night-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .end a.big:hover { text-decoration-thickness: 2px; }
+  .end p { margin-top: 12px; }
+  .end p a { color: var(--night-ink); }
+  .end :focus-visible { outline-color: var(--night-ink); }
+  footer { background: var(--night); color: var(--night-ink-2); border-top: 1px solid #333333; font-size: 0.8125rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 22px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 860px) {
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+  }
+  @media (max-width: 640px) {
+    .points, .audio { grid-template-columns: minmax(0, 1fr); }
+    .pair { grid-template-columns: minmax(0, 1fr); }
+    .pair.keep { grid-template-columns: 1fr 1fr; }
+    .trio { grid-template-columns: 1fr 1fr; }
+    .hang { flex-wrap: wrap; }
+    .hang > * { flex-basis: 40%; }
+    ol.key { columns: 1; }
+    .site-nav ul { gap: 12px; }
+    .site-nav ul a { font-size: 0.8125rem; }
+    .site-nav .site-name { font-size: 0.9375rem; }
+    table.stack thead { display: none; }
+    table.stack tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+    table.stack td { display: block; padding: 3px 0; border: 0; }
+    table.stack td::before { content: attr(data-label); display: block; font-size: 0.8125rem; font-weight: 400; color: var(--ink-3); }
+    table.stack td:empty { display: none; }
+    .scroll-x { overflow-x: auto; }
+    .scroll-x table { min-width: 560px; }
+  }
+  @media (max-width: 400px) { .site-nav li.optional { display: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  .room > .wrap > h2 + *, .block > h2 + * { margin-top: 0 !important; }
+  .block + .block { margin-top: clamp(64px, 8vw, 104px) !important; }
+  .block > h2 { font-size: 1.5rem; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav" aria-label="Main">
+  <div class="wrap">
+    <a class="site-name" href="index.html">Joseph Brazina</a>
+    <ul>
+      <li><a href="index.html#work">Work</a></li>
+      <li class="optional"><a href="index.html#research">Research</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+      <li><a href="Joseph_Brazina_Resume.pdf" target="_blank" rel="noopener">Résumé</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="wrap">
+    <a class="back" href="index.html#work">All work</a>
+    <h1>Cognitive Task Analysis of an AI Assistant</h1>
+    <p class="summary">How do people decide whether to trust an AI's answer? A cognitive task analysis of Claude across a familiar and an unfamiliar task, with eight redesigns that help users judge outputs even without domain knowledge.</p>
+    <figure>
+      <div class="plate"><div class="white"><img src="images/cta-01-task-flow-diagrams.jpg" alt="Task flow diagrams for the portfolio HTML redesign task and the bone conduction research task, marking decision points, problems, and steps outside the AI" width="2000" height="1176"/></div></div>
+      <figcaption>Task flow diagrams for both tasks. Blue outlines mark decision points, gold dots mark problems, and dashed boxes mark steps taken outside the tool. H and R timestamps refer to the recordings.</figcaption>
+    </figure>
+    <dl class="facts" style="--cols:5"><div><dt>Course</dt><dd>ISE 5654: Human Factors System Design</dd></div><div><dt>Instructor</dt><dd>Dr. Deborah Dickerson</dd></div><div><dt>My role</dt><dd>Analyst and participant</dd></div><div><dt>Methods</dt><dd>Think-aloud, Critical Decision Method, knowledge audit</dd></div><div><dt>Date</dt><dd>Nov 2026</dd></div></dl>
+    <p class="role">A self-conducted cognitive task analysis adapted from the Applied CTA (Militello &amp; Hutton, 1998). I designed the protocol, ran and recorded both sessions, conducted the CDM and knowledge audit, coded the data, and built the representations.</p>
+  </div>
+</header>
+
+<section class="room" id="why" aria-labelledby="why-h">
+  <div class="wrap">
+    <h2 id="why-h">Why a cognitive task analysis</h2>
+    <div class="prose">
+      <p>With an AI assistant, the visible actions (typing, clicking, uploading) reveal almost nothing. The real work is cognitive: forming a request, evaluating the answer, calibrating trust, and repairing errors. The assistant also writes in the same confident, polished voice whether it's right or wrong, so users have to build their own sense of when to check.</p>
+      <p>A hierarchical task analysis breaks a task into observable steps; a cognitive task analysis asks why and how each decision is made, surfacing the cues, judgments, and tacit strategies behind performance. That's the method built for exactly this kind of work, and the one used in aviation, defense, and medicine to design decision support.</p>
+    </div>
+  </div>
+</section>
+
+<section class="room" id="method" aria-labelledby="method-h">
+  <div class="wrap">
+    <h2 id="method-h">Method</h2>
+    <div class="prose"><p>One participant: a human factors graduate student and experienced user of the assistant, with no coding experience and no prior use of its Research tool. Sessions used Claude Opus 5.5 on the Mac desktop app, recorded with screen capture and microphone. Two real tasks were chosen to contrast familiarity, tools, and the need to verify.</p></div>
+    <div class="table-wrap"><table class="stack"><thead><tr><th style="width:24%">Task</th><th style="width:16%">Familiarity</th><th style="width:12%">Time</th><th>What it involved</th></tr></thead><tbody>
+<tr><td data-label="Task">H · Portfolio HTML redesign</td><td data-label="Familiarity">Familiar</td><td data-label="Time">~35 min</td><td data-label="What it involved">Redesign a homepage in black, white, and gray, then apply it to the case study pages, using Projects, file uploads, and previews</td></tr>
+<tr><td data-label="Task">R · Bone conduction research</td><td data-label="Familiarity">Unfamiliar</td><td data-label="Time">~23 min</td><td data-label="What it involved">Use the Research tool to learn about bone conduction audio before working on a lab study, then verify the sources</td></tr>
+</tbody></table></div>
+
+    <h3>Knowledge elicitation</h3>
+    <ul class="points" style="--cols:3">
+      <li><strong>Think-aloud</strong>Continuous narration across about an hour of recorded work, guided by a five-question prompt sheet, then a retrospective review with eight questions.</li>
+      <li><strong>Critical Decision Method</strong>Four incidents probed in multiple passes: the design decision points, broken source links, an overly long report, and an earlier career-fair task.</li>
+      <li><strong>Knowledge audit</strong>Seven questions on early warning signs, noticing errors, workarounds, improvisation, and how a novice would differ.</li>
+    </ul>
+
+    <h3>Analysis and representation</h3>
+    <div class="prose"><p>Moments from the session notes, retrospective answers, CDM accounts, and audit were sorted into six categories: request formulation, feature and model choices, waiting and system feedback, trust and verification, breakdowns and repair, and capability beliefs. Patterns across them were consolidated into cognitive demands, represented as task flow diagrams and a cognitive demands table.</p></div>
+    <figure>
+      <div class="plate"><div class="white"><img src="images/cta-02-cognitive-demands.jpg" alt="Cognitive demands table with rows for request formulation, feature and model choices, waiting and system feedback, trust and verification, breakdowns and repair, and capability beliefs" width="2000" height="929" loading="lazy" decoding="async"/></div></div>
+      <figcaption>The cognitive demands table: why each part of the task is difficult, the errors observed, and the cues and strategies used.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="room" id="findings" aria-labelledby="findings-h">
+  <div class="wrap">
+    <h2 id="findings-h">Findings</h2>
+    <p class="note"><strong>Central finding:</strong> verification was weakest exactly where domain knowledge was lowest. Trust came from past success and polish, not from checking.</p>
+    <div class="table-wrap"><table class="stack"><thead><tr><th style="width:30%">Finding</th><th style="width:44%">Evidence</th><th>Concept</th></tr></thead><tbody>
+<tr><td data-label="Finding">Outputs were judged by impression</td><td data-label="Evidence">Without coding skills, the HTML was judged by how the preview looked, not by its code. With little knowledge of bone conduction, the report was judged by breadth and length, not accuracy (R 15:00).</td><td data-label="Concept">Processing fluency (Alter &amp; Oppenheimer, 2009)</td></tr>
+<tr><td data-label="Finding">Early success lowered vigilance</td><td data-label="Evidence">After the homepage went well, a background mismatch on a case study wasn't caught until upload (H 35:00).</td><td data-label="Concept">Trust in automation, complacency (Lee &amp; See, 2004)</td></tr>
+<tr><td data-label="Finding">Waiting was the biggest frustration</td><td data-label="Evidence">About 6.5 minutes of waiting with little sign of progress led to task-switching to email and GitHub.</td><td data-label="Concept">Visibility of system status (Nielsen, 1994)</td></tr>
+<tr><td data-label="Finding">The first option was chosen</td><td data-label="Evidence">The first, recommended design option was picked from text descriptions alone (H 6:15).</td><td data-label="Concept">Satisficing (Simon, 1956), automation bias</td></tr>
+<tr><td data-label="Finding">Verification looped back through the tool</td><td data-label="Evidence">Two broken source links forced a switch to Google (R 17:00); the 200-page article found there was then uploaded back for the AI to summarize (R 20:30).</td><td data-label="Concept">Efficiency-thoroughness trade-off (Hollnagel, 2009)</td></tr>
+<tr><td data-label="Finding">Beliefs shaped choices</td><td data-label="Evidence">Higher effort was assumed to mean better answers, and the assistant was assumed to have checked its links.</td><td data-label="Concept">Mental models (Norman, 1983)</td></tr>
+</tbody></table></div>
+    <div class="prose"><p>The familiar task offered visual cues to check against, even without coding knowledge; the unfamiliar task offered neither. Trust was higher, verification easier, and repair simpler in the HTML task.</p></div>
+  </div>
+</section>
+
+<section class="room" id="redesign" aria-labelledby="redesign-h">
+  <div class="wrap">
+    <h2 id="redesign-h">Eight redesigns</h2>
+    <div class="prose"><p>Every suggestion serves one goal: help users judge outputs well, even when they lack the domain knowledge to check them.</p></div>
+    <figure>
+      <div class="plate"><div class="white"><img src="images/cta-03-redesign-suggestions.jpg" alt="Eight redesign suggestions, each with its supporting principle" width="2000" height="811" loading="lazy" decoding="async"/></div></div>
+    </figure>
+    <ol class="plan">
+      <li><span><strong>Show progress during long tasks:</strong> the current stage (searching, reading, writing) and estimated time remaining.</span></li>
+      <li><span><strong>Make speed and depth trade-offs visible first:</strong> choose a quick overview or a comprehensive report, with expected time for each.</span></li>
+      <li><span><strong>Present design options visually,</strong> even as low-fidelity previews, to reduce memory load and first-option bias.</span></li>
+      <li><span><strong>Make previews match the real output,</strong> flagging referenced images or assets the tool can't see.</span></li>
+      <li><span><strong>Show changes visually</strong> with before-and-after comparisons, for users who can't read the code.</span></li>
+      <li><span><strong>Check links before presenting them,</strong> and say so when a source is unavailable.</span></li>
+      <li><span><strong>Support independent verification</strong> with links to the exact source passages and a confidence level for each claim.</span></li>
+      <li><span><strong>Signal when to slow down</strong> by highlighting what changed between repeated outputs, to counter complacency.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="room" id="next" aria-labelledby="next-h">
+  <div class="wrap">
+    <h2 id="next-h">What I learned and next steps</h2>
+    <div class="prose"><p>Studying my own use made the core problem of human-AI teaming concrete: people don't calibrate trust to how reliable a system is, but to how fluent and familiar it feels. Designing for appropriate reliance means giving users cues they can check, especially when they can't check the content itself.</p></div>
+    <ul class="points">
+      <li><strong>Limitations</strong>One participant, who was also the analyst, so tacit blind spots are likely. Recording changed behavior, with more careful prompts than usual. Only two tasks were examined.</li>
+      <li><strong>Next steps</strong>Run the same protocol with more users, especially novices, with a separate analyst and more tasks, then test whether the redesigns improve how accurately users judge outputs.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="room" id="sources" aria-label="Sources">
+  <div class="wrap">
+    <details>
+      <summary>Sources <span><span class="closed">Show all 9</span><span class="open">Hide</span></span></summary>
+      <ul class="refs">
+        <li>Alter, A. L., &amp; Oppenheimer, D. M. (2009). Uniting the tribes of fluency to form a metacognitive nation. <em>Personality and Social Psychology Review, 13</em>(3), 219–235.</li>
+        <li>Crandall, B., Klein, G., &amp; Hoffman, R. R. (2006). <em>Working minds: A practitioner's guide to cognitive task analysis</em>. MIT Press.</li>
+        <li>Ericsson, K. A., &amp; Simon, H. A. (1993). <em>Protocol analysis: Verbal reports as data</em> (Rev. ed.). MIT Press.</li>
+        <li>Hollnagel, E. (2009). <em>The ETTO principle: Efficiency-thoroughness trade-off</em>. Ashgate.</li>
+        <li>Klein, G. A., Calderwood, R., &amp; MacGregor, D. (1989). Critical decision method for eliciting knowledge. <em>IEEE Transactions on Systems, Man, and Cybernetics, 19</em>(3), 462–472.</li>
+        <li>Lee, J. D., &amp; See, K. A. (2004). Trust in automation: Designing for appropriate reliance. <em>Human Factors, 46</em>(1), 50–80.</li>
+        <li>Militello, L. G., &amp; Hutton, R. J. B. (1998). Applied cognitive task analysis (ACTA): A practitioner's toolkit for understanding cognitive task demands. <em>Ergonomics, 41</em>(11), 1618–1641.</li>
+        <li>Nielsen, J. (1994). <em>Usability engineering</em>. Morgan Kaufmann.</li>
+        <li>Parasuraman, R., &amp; Manzey, D. H. (2010). Complacency and bias in human use of automation: An attentional integration. <em>Human Factors, 52</em>(3), 381–410.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+</main>
+
+<section class="end" aria-label="More work">
+  <div class="wrap">
+    <a class="big" href="index.html#work">See all projects</a>
+    <p>Questions about this project? <a href="mailto:jbrazina2324@gmail.com">jbrazina2324@gmail.com</a></p>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Joseph Brazina</span>
+    <span>Completed project</span>
+  </div>
+</footer>
+</body>
+</html>
